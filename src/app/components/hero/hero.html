@@ -1,0 +1,71 @@
+<section class="hero container" aria-labelledby="hero-title">
+  <div class="hero-card">
+    <div class="hero-copy">
+      <p class="eyebrow"><app-icon name="sparkle" /> {{ store.totalCount() }} hand-picked recipes</p>
+      <h1 id="hero-title">Find something <span class="accent">delicious.</span></h1>
+      <p class="hero-lede hide-on-watch">
+        Search by dish or by what's already in your fridge, plan your week, and let your grocery
+        list build itself.
+      </p>
+
+      <form class="hero-search" role="search" aria-label="Recipes" (submit)="onSubmit($event)">
+        <label class="sr-only" for="hero-search-input">Search recipes by name or ingredient</label>
+        <app-icon class="search-icon" name="search" />
+        <input
+          id="hero-search-input"
+          type="search"
+          autocomplete="off"
+          enterkeyhint="search"
+          placeholder="Try “garlic” or “pasta”"
+          [value]="store.searchQuery()"
+          (input)="onSearchInput($event)"
+        />
+        <button class="btn btn-primary" type="submit">
+          <span class="search-text">Search</span>
+          <app-icon class="search-btn-icon" name="search" />
+          <span class="sr-only search-sr">Search</span>
+        </button>
+      </form>
+
+      <div class="hero-tags">
+        <span class="hero-tags-label" id="hero-tags-label">Popular</span>
+        <ul class="plain" aria-labelledby="hero-tags-label">
+          @for (category of featuredCategories; track category) {
+            <li>
+              <button type="button" class="tag" (click)="browseCategory(category)">{{ category }}</button>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="frame frame-main">
+        @if (!failedImages().has(heroImage)) {
+          <img [src]="heroImage" alt="" width="900" height="1000" fetchpriority="high" (error)="markImageFailed(heroImage)" />
+        }
+      </div>
+      @if (accentImage) {
+        <div class="frame frame-accent">
+          @if (!failedImages().has(accentImage)) {
+            <img [src]="accentImage" alt="" width="220" height="220" (error)="markImageFailed(accentImage)" />
+          }
+        </div>
+      }
+      <div class="float float-top">
+        <span class="float-icon"><app-icon name="clock" /></span>
+        <p><strong>{{ store.quickRecipeCount() }} recipes</strong><span>in {{ quickCookTime }} min or less</span></p>
+      </div>
+      <div class="float float-bottom">
+        <span class="float-icon is-green"><app-icon name="calendar" /></span>
+        <p><strong>{{ mealPlan.plannedMealCount() }} meals</strong><span>planned this week</span></p>
+      </div>
+    </div>
+  </div>
+
+  <a class="plan-cta hide-on-watch" routerLink="/meal-plan">
+    <app-icon name="calendar" />
+    <span><strong>Plan your week</strong> and get a grocery list automatically</span>
+    <app-icon class="cta-arrow" name="arrow-left" />
+  </a>
+</section>

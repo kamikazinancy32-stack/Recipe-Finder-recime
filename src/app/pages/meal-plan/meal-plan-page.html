@@ -1,0 +1,127 @@
+<section class="page container" aria-labelledby="plan-title">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow"><app-icon name="calendar" /> This week</p>
+      <h1 id="plan-title">Meal Plan</h1>
+      <p class="section-lede">
+        Fill your week with breakfast, lunch and dinner. Every planned recipe goes straight onto your
+        grocery list.
+      </p>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-primary" routerLink="/groceries"><app-icon name="cart" /> Grocery list</a>
+      @if (plan.plannedMealCount() > 0) {
+        <button class="btn btn-danger-ghost" type="button" (click)="plan.clear()"><app-icon name="trash" /> Clear week</button>
+      }
+    </div>
+  </div>
+
+  <div class="summary panel" role="status" aria-live="polite">
+    <div class="summary-text">
+      <strong>{{ plan.plannedMealCount() }} of {{ plan.totalSlots }}</strong> meals planned
+      @if (plan.weeklyCookTime() > 0) {
+        <span class="dot" aria-hidden="true">·</span> {{ formatCookTime(plan.weeklyCookTime()) }} of cooking
+      }
+    </div>
+    <div
+      class="bar"
+      role="progressbar"
+      aria-label="Week planned"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="progress()"
+    >
+      <span [style.width.%]="progress()"></span>
+    </div>
+  </div>
+
+  <ol class="plain week">
+    @for (day of plan.week(); track day.day) {
+      <li class="day" [class.is-today]="day.day === today" [attr.aria-labelledby]="'day-' + day.day">
+        <div class="day-head">
+          <h2 [id]="'day-' + day.day">
+            {{ dayNames[day.day] }}
+            @if (day.day === today) {
+              <span class="today-pill">Today</span>
+            }
+          </h2>
+          @if (day.mealCount > 0) {
+            <span class="day-meta">{{ formatCookTime(day.totalCookTime) }}</span>
+          }
+        </div>
+
+        <ul class="plain slots">
+          @for (meal of day.meals; track meal.slot) {
+            <li class="slot">
+              <span class="slot-label">{{ meal.slot }}</span>
+              @if (meal.recipe; as recipe) {
+                <div class="meal">
+                  <img [src]="recipe.image" alt="" width="56" height="56" loading="lazy" />
+                  <a class="meal-name" [routerLink]="['/recipes', recipe.id]">{{ recipe.name }}</a>
+                  <button
+                    class="icon-btn"
+                    type="button"
+                    [attr.aria-label]="'Remove ' + recipe.name + ' from ' + dayNames[day.day] + ' ' + meal.slot"
+                    (click)="plan.remove(day.day, meal.slot)"
+                  >
+                    <app-icon name="x" />
+                  </button>
+                </div>
+              } @else {
+                <button class="add-meal" type="button" (click)="openPicker(day.day, meal.slot)">
+                  <app-icon name="plus" />
+                  <span>Add <span class="sr-only">{{ meal.slot }} for {{ dayNames[day.day] }}</span></span>
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      </li>
+    }
+  </ol>
+</section>
+
+<dialog
+  #picker
+  class="picker"
+  aria-labelledby="picker-title"
+  (close)="onDialogClosed()"
+  (click)="onDialogClick($event)"
+>
+  <div class="picker-inner">
+    <div class="picker-head">
+      <div>
+        <p class="picker-kicker">Choose a recipe</p>
+        <h2 id="picker-title">{{ pickerTitle() }}</h2>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Close" (click)="closePicker()"><app-icon name="x" /></button>
+    </div>
+
+    <label class="sr-only" for="picker-search">Search recipes</label>
+    <input
+      id="picker-search"
+      class="input"
+      type="search"
+      placeholder="Search recipes…"
+      autocomplete="off"
+      [value]="pickerQuery()"
+      (input)="onPickerSearch($event)"
+    />
+
+    <ul class="plain picker-list">
+      @for (recipe of pickerRecipes(); track recipe.id) {
+        <li>
+          <button class="picker-item" type="button" (click)="choose(recipe)">
+            <img [src]="recipe.image" alt="" width="48" height="48" loading="lazy" />
+            <span class="picker-text">
+              <strong>{{ recipe.name }}</strong>
+              <span>{{ recipe.category }} · {{ formatCookTime(recipe.cookTime) }}</span>
+            </span>
+          </button>
+        </li>
+      } @empty {
+        <li class="picker-empty">No recipes match “{{ pickerQuery() }}”.</li>
+      }
+    </ul>
+  </div>
+</dialog>

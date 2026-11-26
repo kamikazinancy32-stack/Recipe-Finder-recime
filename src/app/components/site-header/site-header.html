@@ -1,0 +1,48 @@
+<header class="site-header">
+  <div class="bar container">
+    <a class="brand" routerLink="/" [attr.aria-label]="appName + ', home'">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="10" fill="currentColor" />
+          <!-- Chef's hat: three puffs over a crown, with a tinted band -->
+          <g fill="#fff">
+            <circle cx="10.6" cy="13.4" r="3.9" />
+            <circle cx="16" cy="10.6" r="4.6" />
+            <circle cx="21.4" cy="13.4" r="3.9" />
+            <rect x="10.4" y="13" width="11.2" height="7.2" rx="1" />
+          </g>
+          <rect x="10.4" y="20.9" width="11.2" height="3.2" rx="1.1" fill="#bcd6ff" />
+          <path d="M13.7 16.2v3M16 15.6v3.6M18.3 16.2v3" stroke="#2563eb" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round" />
+        </svg>
+      </span>
+      <span class="brand-name">{{ appName }}</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <ul class="plain nav-list">
+        @for (item of navItems(); track item.path) {
+          <li>
+            <a
+              class="nav-link"
+              [routerLink]="item.path"
+              routerLinkActive="is-active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: item.exact }"
+            >
+              <app-icon class="nav-icon" [name]="item.icon" />
+              <span class="nav-label">
+                <span class="label-long">{{ item.label }}</span>
+                <span class="label-short" aria-hidden="true">{{ item.shortLabel }}</span>
+              </span>
+              @if (item.badge > 0) {
+                <span class="badge">
+                  {{ item.badge > 99 ? '99+' : item.badge }}<span class="sr-only"> {{ item.badgeLabel }}</span>
+                </span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+</header>

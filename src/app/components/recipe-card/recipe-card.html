@@ -1,0 +1,59 @@
+<article class="card">
+  <div class="media">
+    @if (showImage()) {
+      <img
+        [src]="recipe().image"
+        alt=""
+        width="800"
+        height="600"
+        loading="lazy"
+        decoding="async"
+        (error)="imageFailed.set(true)"
+      />
+    } @else {
+      <div class="placeholder" data-testid="image-placeholder">
+        <app-icon name="plate" [strokeWidth]="1.4" />
+        <span class="sr-only">Image unavailable</span>
+      </div>
+    }
+    <span class="category">{{ recipe().category }}</span>
+  </div>
+
+  <div class="body">
+    <h3 class="title">
+      <a class="card-link" [routerLink]="['/recipes', recipe().id]">{{ recipe().name }}</a>
+    </h3>
+    <p class="description">{{ recipe().description }}</p>
+
+    @if (matchedIngredient(); as ingredient) {
+      <p class="match">
+        <app-icon name="check" />
+        <span>Contains <strong>{{ ingredient }}</strong></span>
+      </p>
+    }
+
+    <div class="meta">
+      <span class="meta-item">
+        <app-icon name="clock" />
+        <span class="sr-only">Cooking time:</span>
+        {{ cookTimeLabel() }}
+      </span>
+      <span class="meta-item hide-small">
+        <app-icon name="list" />
+        {{ recipe().ingredients.length }} ingredients
+      </span>
+    </div>
+  </div>
+
+  <button
+    class="favorite"
+    type="button"
+    [class.is-active]="isFavorite()"
+    [attr.aria-pressed]="isFavorite()"
+    [attr.aria-label]="favoriteLabel()"
+    [attr.title]="favoriteLabel()"
+    (click)="toggleFavorite()"
+  >
+    <app-icon name="heart" [filled]="isFavorite()" />
+  </button>
+</article>

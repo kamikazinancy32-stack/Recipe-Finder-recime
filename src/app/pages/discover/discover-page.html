@@ -1,0 +1,51 @@
+<app-hero />
+
+<section id="explore" class="explore container" aria-labelledby="explore-title">
+  <div class="section-head">
+    <div>
+      <h2 id="explore-title">Explore recipes</h2>
+      <p class="section-lede">Narrow things down by name, ingredient, category or how much time you have.</p>
+    </div>
+
+    <div class="stats" role="status" aria-live="polite" aria-atomic="true">
+      <p class="stat">
+        <span class="stat-value">{{ store.filteredCount() }}</span>
+        <span class="stat-label">{{ store.filteredCount() === 1 ? 'recipe' : 'recipes' }} of {{ store.totalCount() }}</span>
+      </p>
+      @if (store.filteredCount() > 0) {
+        <p class="stat hide-on-watch">
+          <span class="stat-value">{{ store.averageCookTime() }}<small> min</small></span>
+          <span class="stat-label">average time</span>
+        </p>
+      }
+    </div>
+  </div>
+
+  <app-recipe-filters />
+
+  <div class="results">
+    @if (store.filteredCount() > 0) {
+      <ul class="recipe-grid">
+        @for (recipe of store.filteredRecipes(); track recipe.id) {
+          <li>
+            <app-recipe-card
+              [recipe]="recipe"
+              [isFavorite]="store.isFavorite(recipe.id)"
+              [matchedIngredient]="store.matchedIngredients().get(recipe.id)"
+              (favoriteToggled)="store.toggleFavorite($event)"
+            />
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-empty-state
+        heading="No recipes found"
+        message="Nothing matches your search and filters. Try a different ingredient, another category or a longer cooking time."
+      >
+        <button class="btn btn-primary" type="button" (click)="store.clearFilters()">
+          <app-icon name="refresh" /> Clear filters
+        </button>
+      </app-empty-state>
+    }
+  </div>
+</section>

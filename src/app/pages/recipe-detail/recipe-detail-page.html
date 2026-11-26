@@ -1,0 +1,129 @@
+<div class="page container">
+  <a class="back btn btn-ghost" routerLink="/"><app-icon name="arrow-left" /> All recipes</a>
+
+  @if (recipe(); as recipe) {
+    <article class="detail" aria-labelledby="recipe-title">
+      <div class="hero-grid">
+        <div class="media">
+          @if (recipe.image && !imageFailed()) {
+            <img [src]="recipe.image" [alt]="recipe.name" width="800" height="600" (error)="imageFailed.set(true)" />
+          } @else {
+            <div class="placeholder"><app-icon name="plate" [strokeWidth]="1.3" /></div>
+          }
+        </div>
+
+        <div class="intro">
+          <p class="eyebrow">{{ recipe.category }}</p>
+          <h1 id="recipe-title">{{ recipe.name }}</h1>
+          <p class="description">{{ recipe.description }}</p>
+
+          <dl class="facts">
+            <div>
+              <dt><app-icon name="clock" /> Time</dt>
+              <dd>{{ cookTimeLabel() }}</dd>
+            </div>
+            <div>
+              <dt><app-icon name="users" /> Serves</dt>
+              <dd>{{ recipe.servings }}</dd>
+            </div>
+            <div>
+              <dt><app-icon name="list" /> Ingredients</dt>
+              <dd>{{ recipe.ingredients.length }}</dd>
+            </div>
+          </dl>
+
+          <div class="actions">
+            <button
+              class="btn"
+              type="button"
+              [class.btn-outline]="!store.isFavorite(recipe.id)"
+              [class.btn-fav]="store.isFavorite(recipe.id)"
+              [attr.aria-pressed]="store.isFavorite(recipe.id)"
+              (click)="store.toggleFavorite(recipe.id)"
+            >
+              <app-icon name="heart" [filled]="store.isFavorite(recipe.id)" />
+              {{ store.isFavorite(recipe.id) ? 'Saved' : 'Save' }}
+            </button>
+            <button
+              class="btn"
+              type="button"
+              [class.btn-soft]="!groceries.isExtraRecipe(recipe.id)"
+              [class.is-on]="groceries.isExtraRecipe(recipe.id)"
+              [attr.aria-pressed]="groceries.isExtraRecipe(recipe.id)"
+              (click)="toggleGrocery(recipe.id)"
+            >
+              <app-icon [name]="groceries.isExtraRecipe(recipe.id) ? 'check' : 'cart'" />
+              {{ groceries.isExtraRecipe(recipe.id) ? 'On grocery list' : 'Add to grocery list' }}
+            </button>
+          </div>
+
+          <form class="plan-form" (submit)="$event.preventDefault(); addToPlan(recipe.id)">
+            <fieldset>
+              <legend><app-icon name="calendar" /> Add to meal plan</legend>
+              <div class="plan-fields">
+                <div>
+                  <label class="sr-only" for="plan-day">Day</label>
+                  <select id="plan-day" class="select" (change)="onDayChange($event)">
+                    @for (day of days; track day) {
+                      <option [value]="day" [selected]="day === planDay()">{{ dayNames[day] }}</option>
+                    }
+                  </select>
+                </div>
+                <div>
+                  <label class="sr-only" for="plan-slot">Meal</label>
+                  <select id="plan-slot" class="select" (change)="onSlotChange($event)">
+                    @for (slot of slots; track slot) {
+                      <option [value]="slot" [selected]="slot === planSlot()">{{ slot }}</option>
+                    }
+                  </select>
+                </div>
+                <button class="btn btn-primary" type="submit"><app-icon name="plus" /> Add</button>
+              </div>
+            </fieldset>
+            <p class="plan-message" role="status" aria-live="polite">
+              @if (planMessage()) {
+                <app-icon name="check" /> {{ planMessage() }}
+                <a routerLink="/meal-plan">View plan</a>
+              }
+            </p>
+          </form>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <section class="panel" aria-labelledby="ingredients-title">
+          <div class="panel-head">
+            <h2 id="ingredients-title">Ingredients</h2>
+            <span class="progress-note">{{ ingredientProgress() }}</span>
+          </div>
+          <ul class="plain ingredient-list">
+            @for (ingredient of recipe.ingredients; track ingredient) {
+              <li>
+                <label class="check-row" [class.is-checked]="checkedIngredients().has(ingredient)">
+                  <input type="checkbox" [checked]="checkedIngredients().has(ingredient)" (change)="toggleIngredient(ingredient)" />
+                  <span>{{ ingredient }}</span>
+                </label>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section class="panel" aria-labelledby="method-title">
+          <h2 id="method-title">Method</h2>
+          <ol class="plain steps">
+            @for (step of recipe.steps; track $index) {
+              <li>
+                <span class="step-number" aria-hidden="true">{{ $index + 1 }}</span>
+                <p><span class="sr-only">Step {{ $index + 1 }}: </span>{{ step }}</p>
+              </li>
+            }
+          </ol>
+        </section>
+      </div>
+    </article>
+  } @else {
+    <app-empty-state heading="Recipe not found" message="This recipe may have moved. Head back to explore everything else.">
+      <a class="btn btn-primary" routerLink="/">Browse recipes</a>
+    </app-empty-state>
+  }
+</div>

@@ -1,0 +1,273 @@
+.back {
+  margin: -0.5rem 0 1rem -0.75rem;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.25rem, 4vw, 3rem);
+}
+
+.media {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-xl);
+  background: var(--bg-tint);
+  box-shadow: var(--shadow-lg);
+}
+
+.media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--primary);
+  font-size: 4rem;
+}
+
+h1 {
+  margin-top: 0.75rem;
+  font-size: clamp(1.4rem, 4.5vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.description {
+  margin-top: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+}
+
+.facts > div {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.facts dt {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.facts dt app-icon {
+  color: var(--primary);
+}
+
+.facts dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.btn-fav {
+  background: var(--heart-soft);
+  color: var(--heart);
+}
+
+/* ---------- Plan form ---------- */
+.plan-form {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--primary-softer);
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+legend app-icon {
+  color: var(--primary);
+}
+
+.plan-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.plan-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.25rem;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.plan-message a {
+  color: var(--primary-ink);
+}
+
+/* ---------- Ingredients & method ---------- */
+.content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 1.5rem);
+  margin-top: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.progress-note {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.ingredient-list {
+  margin-top: 0.75rem;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-transform: capitalize;
+}
+
+.check-row:hover {
+  background: var(--primary-softer);
+}
+
+.check-row input {
+  flex-shrink: 0;
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--primary);
+}
+
+.check-row.is-checked span {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+.steps {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.9rem;
+}
+
+.steps li {
+  display: flex;
+  gap: 0.85rem;
+}
+
+.step-number {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.steps p {
+  padding-top: 0.2rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .hero-grid,
+  .content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .plan-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .plan-fields .btn {
+    grid-column: 1 / -1;
+  }
+
+  .actions .btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 260px) {
+  .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .media {
+    border-radius: var(--radius-lg);
+  }
+
+  .steps li {
+    gap: 0.5rem;
+  }
+
+  .step-number {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.75rem;
+  }
+}

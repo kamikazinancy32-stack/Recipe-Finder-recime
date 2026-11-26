@@ -1,0 +1,23 @@
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <p class="footer-name">{{ appName }}</p>
+      <p class="footer-tagline">{{ tagline }}</p>
+    </div>
+
+    <nav aria-label="Footer">
+      <ul class="footer-links plain">
+        <li><a routerLink="/">Discover</a></li>
+        <li><a routerLink="/favorites">Favorites</a></li>
+        <li><a routerLink="/meal-plan">Meal Plan</a></li>
+        <li><a routerLink="/groceries">Groceries</a></li>
+        <li><a routerLink="/settings">Accessibility settings</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="container footer-base">
+    <p>© {{ year }} {{ appName }}</p>
+    <p>Built with Angular Signals</p>
+  </div>
+</footer>

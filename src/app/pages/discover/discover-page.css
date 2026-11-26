@@ -1,0 +1,53 @@
+.explore {
+  padding-top: clamp(2rem, 6vw, 4rem);
+}
+
+.stats {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 6.5rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--primary);
+}
+
+.stat-value small {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.results {
+  margin-top: clamp(1rem, 3vw, 1.75rem);
+}
+
+@media (max-width: 260px) {
+  .stat {
+    min-width: 0;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .stat-value {
+    font-size: 1.1rem;
+  }
+}

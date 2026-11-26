@@ -1,0 +1,13 @@
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  color: var(--ink-muted);
+}
+
+.summary strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--primary);
+}

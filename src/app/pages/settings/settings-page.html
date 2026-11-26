@@ -1,0 +1,65 @@
+<section class="page container narrow" aria-labelledby="settings-title">
+  <div class="section-head">
+    <div>
+      <p class="eyebrow"><app-icon name="settings" /> Preferences</p>
+      <h1 id="settings-title">Settings</h1>
+      <p class="section-lede">Make the app comfortable to use. Changes apply instantly and are remembered.</p>
+    </div>
+  </div>
+
+  <div class="stack">
+    <fieldset class="panel">
+      <legend class="panel-title"><app-icon name="type" /> Text size</legend>
+      <div class="size-options">
+        @for (size of textSizes; track size.value) {
+          <label class="size-option" [class.is-selected]="settings.settings().textSize === size.value">
+            <input
+              type="radio"
+              name="text-size"
+              [value]="size.value"
+              [checked]="settings.settings().textSize === size.value"
+              (change)="setTextSize(size.value)"
+            />
+            <span class="size-sample" aria-hidden="true" [attr.data-size]="size.value">Aa</span>
+            <span class="size-label">{{ size.label }}</span>
+            <span class="size-pct">{{ size.sample }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <section class="panel" aria-labelledby="display-title">
+      <h2 class="panel-title" id="display-title"><app-icon name="sparkle" /> Display</h2>
+      <ul class="plain toggles">
+        @for (option of toggles; track option.key) {
+          <li class="toggle-row">
+            <span class="toggle-icon"><app-icon [name]="option.icon" /></span>
+            <span class="toggle-text">
+              <span class="toggle-label" [id]="option.key + '-label'">{{ option.label }}</span>
+              <span class="toggle-desc hide-on-watch" [id]="option.key + '-desc'">{{ option.description }}</span>
+            </span>
+            <button
+              type="button"
+              role="switch"
+              class="switch"
+              [attr.aria-checked]="isOn(option.key)"
+              [attr.aria-labelledby]="option.key + '-label'"
+              [attr.aria-describedby]="option.key + '-desc'"
+              (click)="toggle(option.key)"
+            >
+              <span class="knob"></span>
+            </button>
+          </li>
+        }
+      </ul>
+      <button class="btn btn-ghost reset" type="button" (click)="settings.reset()"><app-icon name="refresh" /> Reset to defaults</button>
+    </section>
+
+    <section class="panel" aria-labelledby="data-title">
+      <h2 class="panel-title" id="data-title"><app-icon name="trash" /> Your data</h2>
+      <p class="muted">Everything is stored only in this browser. Nothing is sent to a server.</p>
+      <button class="btn btn-outline danger" type="button" (click)="clearAppData()">Clear favorites, plan &amp; list</button>
+      <p class="status" role="status" aria-live="polite">{{ resetMessage() }}</p>
+    </section>
+  </div>
+</section>

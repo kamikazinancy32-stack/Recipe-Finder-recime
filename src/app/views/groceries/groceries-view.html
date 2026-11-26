@@ -8,12 +8,12 @@
         into one line.
       </p>
     </div>
-    @if (groceries.totalCount() > 0) {
+    @if (totalCount() > 0) {
       <div class="head-actions">
-        <button class="btn btn-ghost" type="button" [disabled]="groceries.checkedCount() === 0" (click)="groceries.uncheckAll()">
+        <button class="btn btn-ghost" type="button" [disabled]="checkedCount() === 0" (click)="uncheckAll.emit()">
           <app-icon name="refresh" /> Uncheck all
         </button>
-        <button class="btn btn-danger-ghost" type="button" (click)="groceries.clear()">
+        <button class="btn btn-danger-ghost" type="button" (click)="clearExtras.emit()">
           <app-icon name="trash" /> Clear extras
         </button>
       </div>
@@ -23,25 +23,17 @@
   <div class="layout">
     <aside class="side">
       <div class="panel progress-panel" role="status" aria-live="polite">
-        <p class="big">{{ groceries.remainingCount() }}</p>
-        <p class="muted">{{ groceries.remainingCount() === 1 ? 'item' : 'items' }} left to buy</p>
-        <div
-          class="bar"
-          role="progressbar"
-          aria-label="Shopping progress"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          [attr.aria-valuenow]="groceries.progress()"
-        >
-          <span [style.width.%]="groceries.progress()"></span>
+        <p class="big">{{ remainingCount() }}</p>
+        <p class="muted">{{ remainingCount() === 1 ? 'item' : 'items' }} left to buy</p>
+        <div class="bar" role="progressbar" aria-label="Shopping progress" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress()">
+          <span [style.width.%]="progress()"></span>
         </div>
         <p class="muted small">
-          {{ groceries.checkedCount() }} of {{ groceries.totalCount() }} checked ·
-          {{ groceries.sourceRecipes().length }} {{ groceries.sourceRecipes().length === 1 ? 'recipe' : 'recipes' }}
+          {{ checkedCount() }} of {{ totalCount() }} checked · {{ recipeCount() }} {{ recipeCount() === 1 ? 'recipe' : 'recipes' }}
         </p>
       </div>
 
-      <form class="panel add-form" (submit)="addItem($event)">
+      <form class="panel add-form" (submit)="submitItem($event)">
         <label class="field-label" for="new-item">Add your own item</label>
         <div class="add-row">
           <input
@@ -62,15 +54,15 @@
     </aside>
 
     <div class="main">
-      @if (groceries.totalCount() > 0) {
+      @if (totalCount() > 0) {
         <div class="toolbar">
           <div class="segmented" role="group" aria-label="Group items">
             @for (option of groupings; track option.value) {
               <button
                 type="button"
-                [class.is-active]="groceries.grouping() === option.value"
-                [attr.aria-pressed]="groceries.grouping() === option.value"
-                (click)="groceries.grouping.set(option.value)"
+                [class.is-active]="grouping() === option.value"
+                [attr.aria-pressed]="grouping() === option.value"
+                (click)="groupingChange.emit(option.value)"
               >
                 {{ option.label }}
               </button>
@@ -78,23 +70,23 @@
           </div>
         </div>
 
-        @for (group of groceries.groups(); track group.label) {
+        @for (group of groups(); track group.label) {
           <section class="group panel" [attr.aria-label]="group.label">
             <h2>{{ group.label }} <span class="count">{{ group.items.length }}</span></h2>
             <ul class="plain items">
               @for (item of group.items; track item.key) {
                 <li class="item" [class.is-checked]="item.checked">
                   <label class="item-label">
-                    <input type="checkbox" [checked]="item.checked" (change)="groceries.toggleChecked(item.key)" />
+                    <input type="checkbox" [checked]="item.checked" (change)="toggleChecked.emit(item.key)" />
                     <span class="item-text">
                       <span class="item-name">{{ item.name }}</span>
-                      @if (item.recipes.length > 1 && groceries.grouping() === 'aisle') {
+                      @if (item.recipes.length > 1 && grouping() === 'aisle') {
                         <span class="item-meta">For {{ item.recipes.length }} recipes</span>
                       }
                     </span>
                   </label>
                   @if (item.custom) {
-                    <button class="icon-btn" type="button" [attr.aria-label]="'Remove ' + item.name" (click)="groceries.removeCustomItem(item.name)">
+                    <button class="icon-btn" type="button" [attr.aria-label]="'Remove ' + item.name" (click)="removeItem.emit(item.name)">
                       <app-icon name="x" />
                     </button>
                   }
@@ -108,8 +100,8 @@
           heading="Your list is empty"
           message="Plan a few meals or add a recipe's ingredients and they'll appear here, grouped by aisle."
         >
-          <a class="btn btn-primary" routerLink="/meal-plan"><app-icon name="calendar" /> Plan meals</a>
-          <a class="btn btn-outline" routerLink="/">Browse recipes</a>
+          <button class="btn btn-primary" type="button" (click)="planMeals.emit()"><app-icon name="calendar" /> Plan meals</button>
+          <button class="btn btn-outline" type="button" (click)="browse.emit()">Browse recipes</button>
         </app-empty-state>
       }
     </div>

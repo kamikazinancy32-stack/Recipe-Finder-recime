@@ -9,20 +9,27 @@
 
   <div class="stack">
     <fieldset class="panel">
+      <legend class="panel-title"><app-icon name="moon" /> Theme</legend>
+      <div class="options two">
+        @for (option of themes; track option.value) {
+          <label class="option" [class.is-selected]="theme() === option.value">
+            <input type="radio" name="theme" [value]="option.value" [checked]="theme() === option.value" (change)="themeChange.emit(option.value)" />
+            <span class="option-icon" aria-hidden="true"><app-icon [name]="option.icon" /></span>
+            <span class="option-label">{{ option.label }}</span>
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset class="panel">
       <legend class="panel-title"><app-icon name="type" /> Text size</legend>
-      <div class="size-options">
+      <div class="options">
         @for (size of textSizes; track size.value) {
-          <label class="size-option" [class.is-selected]="settings.settings().textSize === size.value">
-            <input
-              type="radio"
-              name="text-size"
-              [value]="size.value"
-              [checked]="settings.settings().textSize === size.value"
-              (change)="setTextSize(size.value)"
-            />
+          <label class="option" [class.is-selected]="settings().textSize === size.value">
+            <input type="radio" name="text-size" [value]="size.value" [checked]="settings().textSize === size.value" (change)="setTextSize(size.value)" />
             <span class="size-sample" aria-hidden="true" [attr.data-size]="size.value">Aa</span>
-            <span class="size-label">{{ size.label }}</span>
-            <span class="size-pct">{{ size.sample }}</span>
+            <span class="option-label">{{ size.label }}</span>
+            <span class="option-meta">{{ size.sample }}</span>
           </label>
         }
       </div>
@@ -42,7 +49,7 @@
               type="button"
               role="switch"
               class="switch"
-              [attr.aria-checked]="isOn(option.key)"
+              [attr.aria-checked]="settings()[option.key]"
               [attr.aria-labelledby]="option.key + '-label'"
               [attr.aria-describedby]="option.key + '-desc'"
               (click)="toggle(option.key)"
@@ -52,14 +59,14 @@
           </li>
         }
       </ul>
-      <button class="btn btn-ghost reset" type="button" (click)="settings.reset()"><app-icon name="refresh" /> Reset to defaults</button>
+      <button class="btn btn-ghost reset" type="button" (click)="reset.emit()"><app-icon name="refresh" /> Reset to defaults</button>
     </section>
 
     <section class="panel" aria-labelledby="data-title">
       <h2 class="panel-title" id="data-title"><app-icon name="trash" /> Your data</h2>
       <p class="muted">Everything is stored only in this browser. Nothing is sent to a server.</p>
-      <button class="btn btn-outline danger" type="button" (click)="clearAppData()">Clear favorites, plan &amp; list</button>
-      <p class="status" role="status" aria-live="polite">{{ resetMessage() }}</p>
+      <button class="btn btn-outline danger" type="button" (click)="clearAll()">Clear favorites, plan &amp; list</button>
+      <p class="status" role="status" aria-live="polite">{{ clearMessage() }}</p>
     </section>
   </div>
 </section>

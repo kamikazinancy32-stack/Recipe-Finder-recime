@@ -21,7 +21,7 @@
 
   <div class="body">
     <h3 class="title">
-      <a class="card-link" [routerLink]="['/recipes', recipe().id]">{{ recipe().name }}</a>
+      <button class="card-link" type="button" (click)="opened.emit(recipe().id)">{{ recipe().name }}</button>
     </h3>
     <p class="description">{{ recipe().description }}</p>
 

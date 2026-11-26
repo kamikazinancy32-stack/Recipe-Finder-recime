@@ -9,34 +9,27 @@
       </p>
     </div>
     <div class="head-actions">
-      <a class="btn btn-primary" routerLink="/groceries"><app-icon name="cart" /> Grocery list</a>
-      @if (plan.plannedMealCount() > 0) {
-        <button class="btn btn-danger-ghost" type="button" (click)="plan.clear()"><app-icon name="trash" /> Clear week</button>
+      <button class="btn btn-primary" type="button" (click)="openGroceries.emit()"><app-icon name="cart" /> Grocery list</button>
+      @if (plannedMealCount() > 0) {
+        <button class="btn btn-danger-ghost" type="button" (click)="clear.emit()"><app-icon name="trash" /> Clear week</button>
       }
     </div>
   </div>
 
   <div class="summary panel" role="status" aria-live="polite">
     <div class="summary-text">
-      <strong>{{ plan.plannedMealCount() }} of {{ plan.totalSlots }}</strong> meals planned
-      @if (plan.weeklyCookTime() > 0) {
-        <span class="dot" aria-hidden="true">·</span> {{ formatCookTime(plan.weeklyCookTime()) }} of cooking
+      <strong>{{ plannedMealCount() }} of {{ totalSlots() }}</strong> meals planned
+      @if (weeklyCookTime() > 0) {
+        <span class="dot" aria-hidden="true">·</span> {{ formatCookTime(weeklyCookTime()) }} of cooking
       }
     </div>
-    <div
-      class="bar"
-      role="progressbar"
-      aria-label="Week planned"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      [attr.aria-valuenow]="progress()"
-    >
+    <div class="bar" role="progressbar" aria-label="Week planned" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress()">
       <span [style.width.%]="progress()"></span>
     </div>
   </div>
 
   <ol class="plain week">
-    @for (day of plan.week(); track day.day) {
+    @for (day of week(); track day.day) {
       <li class="day" [class.is-today]="day.day === today" [attr.aria-labelledby]="'day-' + day.day">
         <div class="day-head">
           <h2 [id]="'day-' + day.day">
@@ -57,12 +50,12 @@
               @if (meal.recipe; as recipe) {
                 <div class="meal">
                   <img [src]="recipe.image" alt="" width="56" height="56" loading="lazy" />
-                  <a class="meal-name" [routerLink]="['/recipes', recipe.id]">{{ recipe.name }}</a>
+                  <button class="meal-name" type="button" (click)="openRecipe.emit(recipe.id)">{{ recipe.name }}</button>
                   <button
                     class="icon-btn"
                     type="button"
                     [attr.aria-label]="'Remove ' + recipe.name + ' from ' + dayNames[day.day] + ' ' + meal.slot"
-                    (click)="plan.remove(day.day, meal.slot)"
+                    (click)="remove.emit({ day: day.day, slot: meal.slot })"
                   >
                     <app-icon name="x" />
                   </button>
@@ -81,13 +74,7 @@
   </ol>
 </section>
 
-<dialog
-  #picker
-  class="picker"
-  aria-labelledby="picker-title"
-  (close)="onDialogClosed()"
-  (click)="onDialogClick($event)"
->
+<dialog #picker class="picker" aria-labelledby="picker-title" (close)="onDialogClosed()" (click)="onDialogClick($event)">
   <div class="picker-inner">
     <div class="picker-head">
       <div>

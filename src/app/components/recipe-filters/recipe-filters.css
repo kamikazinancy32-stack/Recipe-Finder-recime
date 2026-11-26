@@ -1,6 +1,6 @@
 .filter-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 11rem) auto;
   align-items: start;
   gap: 1rem 1.75rem;
 }
@@ -186,13 +186,18 @@
 
 .chip.is-selected .chip-count {
   background: #fff;
-  color: var(--primary-ink);
+  color: #1e4fc4; /* always on its white bubble */
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 900px) {
+@media (max-width: 1060px) {
+  .field-actions {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+
   .filter-row {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .field-search {
@@ -202,7 +207,7 @@
 
 @media (max-width: 560px) {
   .filter-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .field-actions {

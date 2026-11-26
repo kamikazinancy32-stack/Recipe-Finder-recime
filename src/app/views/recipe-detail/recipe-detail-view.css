@@ -67,7 +67,7 @@ h1 {
 }
 
 .facts dt app-icon {
-  color: var(--primary);
+  color: var(--primary-ink);
 }
 
 .facts dd {
@@ -85,7 +85,7 @@ h1 {
 
 .btn-fav {
   background: var(--heart-soft);
-  color: var(--heart);
+  color: var(--heart-ink);
 }
 
 /* ---------- Plan form ---------- */
@@ -115,7 +115,7 @@ legend {
 }
 
 legend app-icon {
-  color: var(--primary);
+  color: var(--primary-ink);
 }
 
 .plan-fields {
@@ -136,8 +136,13 @@ legend app-icon {
   color: var(--success);
 }
 
-.plan-message a {
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--primary-ink);
+  font: inherit;
+  text-decoration: underline;
 }
 
 /* ---------- Ingredients & method ---------- */
@@ -249,10 +254,7 @@ h2 {
 }
 
 @media (max-width: 260px) {
-  .facts {
-    grid-template-columns: 1fr;
-  }
-
+  .facts,
   .plan-fields {
     grid-template-columns: 1fr;
   }

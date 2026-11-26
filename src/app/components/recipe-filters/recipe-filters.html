@@ -12,11 +12,11 @@
           enterkeyhint="search"
           placeholder="Name or ingredient…"
           aria-describedby="recipe-search-hint"
-          [value]="store.searchQuery()"
+          [value]="searchQuery()"
           (input)="onSearchInput($event)"
         />
-        @if (store.searchQuery()) {
-          <button class="input-clear" type="button" (click)="store.setSearchQuery('')">
+        @if (searchQuery()) {
+          <button class="input-clear" type="button" (click)="searchChange.emit('')">
             <span class="sr-only">Clear search</span>
             <app-icon name="x" />
           </button>
@@ -35,21 +35,30 @@
         class="slider"
         type="range"
         [min]="minCookTime"
-        [max]="store.cookTimeLimit()"
+        [max]="cookTimeLimit()"
         [step]="cookTimeStep"
-        [value]="store.maxCookTime()"
+        [value]="maxCookTime()"
         [attr.aria-valuetext]="cookTimeLabel()"
         [style.--fill]="sliderFill() + '%'"
         (input)="onCookTimeInput($event)"
       />
       <div class="scale" aria-hidden="true">
         <span>{{ minCookTime }} min</span>
-        <span>{{ store.cookTimeLimit() }} min</span>
+        <span>{{ cookTimeLimit() }} min</span>
       </div>
     </div>
 
+    <div class="field field-sort">
+      <label class="field-label" for="sort-by">Sort by</label>
+      <select id="sort-by" class="select" (change)="onSortChange($event)">
+        @for (option of sortOptions; track option.value) {
+          <option [value]="option.value" [selected]="sortBy() === option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
     <div class="field field-actions">
-      <button class="btn btn-outline" type="button" [disabled]="!store.hasActiveFilters()" (click)="store.clearFilters()">
+      <button class="btn btn-outline" type="button" [disabled]="!hasActiveFilters()" (click)="clearFilters.emit()">
         <app-icon name="refresh" />
         Clear filters
       </button>
@@ -57,13 +66,13 @@
   </div>
 
   <div class="chips" role="group" aria-label="Filter by category">
-    @for (option of store.categoryOptions(); track option.value) {
+    @for (option of categoryOptions(); track option.value) {
       <button
         type="button"
         class="chip"
-        [class.is-selected]="store.selectedCategory() === option.value"
-        [attr.aria-pressed]="store.selectedCategory() === option.value"
-        (click)="selectCategory(option.value)"
+        [class.is-selected]="selectedCategory() === option.value"
+        [attr.aria-pressed]="selectedCategory() === option.value"
+        (click)="categoryChange.emit(option.value)"
       >
         {{ option.value }}
         <span class="chip-count"><span class="sr-only">(</span>{{ option.count }}<span class="sr-only"> recipes)</span></span>

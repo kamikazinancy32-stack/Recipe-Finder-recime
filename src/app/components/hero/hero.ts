@@ -1,29 +1,33 @@
-import { ViewportScroller } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { HERO_IMAGE, RECIPES } from '../../data/recipes.data';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { RecipeCategory } from '../../models/recipe.model';
-import { MealPlanStore } from '../../services/meal-plan-store';
-import { QUICK_COOK_TIME, RecipeStore } from '../../services/recipe-store';
+import { QUICK_COOK_TIME } from '../../utils/recipe-utils';
 import { Icon } from '../icon/icon';
 
-/** Id of the results section the hero search scrolls to. */
-const EXPLORE_ANCHOR = 'explore';
+/** Decorative hero photo (not tied to a recipe). */
+const HERO_IMAGE =
+  'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=900&h=1000&q=75';
 
+/** Welcome section with the main search box. Presentational: inputs in, outputs out. */
 @Component({
   selector: 'app-hero',
-  imports: [RouterLink, Icon],
+  imports: [Icon],
   templateUrl: './hero.html',
   styleUrl: './hero.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Hero {
-  protected readonly store = inject(RecipeStore);
-  protected readonly mealPlan = inject(MealPlanStore);
-  private readonly scroller = inject(ViewportScroller);
+  readonly searchQuery = input('');
+  readonly totalCount = input(0);
+  readonly quickRecipeCount = input(0);
+  readonly plannedMealCount = input(0);
+  readonly accentImage = input('');
+
+  readonly searchChange = output<string>();
+  readonly searchSubmit = output<void>();
+  readonly categoryPick = output<RecipeCategory>();
+  readonly planClick = output<void>();
 
   protected readonly heroImage = HERO_IMAGE;
-  protected readonly accentImage = RECIPES.find((recipe) => recipe.category === 'Breakfast')?.image ?? '';
   protected readonly quickCookTime = QUICK_COOK_TIME;
   protected readonly featuredCategories: readonly RecipeCategory[] = ['Pasta', 'Soups', 'Breakfast', 'Desserts'];
 
@@ -31,18 +35,13 @@ export class Hero {
   protected readonly failedImages = signal<ReadonlySet<string>>(new Set());
 
   protected onSearchInput(event: Event): void {
-    this.store.setSearchQuery((event.target as HTMLInputElement).value);
+    this.searchChange.emit((event.target as HTMLInputElement).value);
   }
 
   /** The query is already applied live while typing; submitting jumps to the results. */
   protected onSubmit(event: Event): void {
     event.preventDefault();
-    this.scroller.scrollToAnchor(EXPLORE_ANCHOR);
-  }
-
-  protected browseCategory(category: RecipeCategory): void {
-    this.store.setCategory(category);
-    this.scroller.scrollToAnchor(EXPLORE_ANCHOR);
+    this.searchSubmit.emit();
   }
 
   protected markImageFailed(src: string): void {

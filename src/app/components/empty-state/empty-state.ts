@@ -8,13 +8,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     <div class="empty">
       <div class="art" aria-hidden="true">
         <svg viewBox="0 0 120 120" fill="none">
-          <circle cx="60" cy="60" r="56" fill="#e6effe" />
-          <circle cx="60" cy="64" r="30" fill="#fff" stroke="#c7d5ea" stroke-width="2" />
-          <circle cx="60" cy="64" r="20" stroke="#c7d5ea" stroke-width="2" stroke-dasharray="4 5" />
-          <path d="M22 30v16a5 5 0 0 0 5 5v34M27 30v13M32 30v16a5 5 0 0 1-5 5" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
-          <path d="M98 30c-4 4-5 10-5 18h5v37" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="78" cy="42" r="9" fill="#fff" stroke="#7cb4ff" stroke-width="3" />
-          <path d="m84.5 48.5 6 6" stroke="#7cb4ff" stroke-width="3" stroke-linecap="round" />
+          <circle class="bg" cx="60" cy="60" r="56" />
+          <circle class="plate" cx="60" cy="64" r="30" stroke-width="2" />
+          <circle class="rim" cx="60" cy="64" r="20" stroke-width="2" stroke-dasharray="4 5" />
+          <path class="cutlery" d="M22 30v16a5 5 0 0 0 5 5v34M27 30v13M32 30v16a5 5 0 0 1-5 5" stroke-width="3" stroke-linecap="round" />
+          <path class="cutlery" d="M98 30c-4 4-5 10-5 18h5v37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <circle class="lens" cx="78" cy="42" r="9" stroke-width="3" />
+          <path class="lens-handle" d="m84.5 48.5 6 6" stroke-width="3" stroke-linecap="round" />
         </svg>
       </div>
       <h2>{{ heading() }}</h2>
@@ -35,6 +35,25 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       background: var(--surface);
       text-align: center;
       animation: rise-in 0.4s var(--ease) both;
+    }
+    /* Illustration colours come from theme tokens, so it adapts to dark mode. */
+    .bg {
+      fill: var(--primary-soft);
+    }
+    .plate,
+    .lens {
+      fill: var(--surface);
+      stroke: var(--line-strong);
+    }
+    .rim {
+      stroke: var(--line-strong);
+    }
+    .cutlery {
+      stroke: var(--primary-ink);
+    }
+    .lens,
+    .lens-handle {
+      stroke: var(--sky);
     }
     .art svg {
       width: clamp(4rem, 30vw, 7rem);

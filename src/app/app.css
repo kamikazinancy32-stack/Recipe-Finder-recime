@@ -1,3 +1,21 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  /* Leaves room for the fixed bottom tab bar on small screens. */
+  padding-bottom: var(--tabbar-h);
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* ---------- Discover ---------- */
 .explore {
   padding-top: clamp(2rem, 6vw, 4rem);
 }
@@ -22,7 +40,7 @@
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.03em;
-  color: var(--primary);
+  color: var(--primary-ink);
 }
 
 .stat-value small {
@@ -39,6 +57,21 @@
 
 .results {
   margin-top: clamp(1rem, 3vw, 1.75rem);
+}
+
+/* ---------- Favorites ---------- */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  color: var(--ink-muted);
+}
+
+.summary strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--primary-ink);
 }
 
 @media (max-width: 260px) {

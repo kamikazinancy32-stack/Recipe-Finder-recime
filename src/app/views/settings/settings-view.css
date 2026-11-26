@@ -18,8 +18,15 @@ fieldset.panel > legend {
   width: 100%;
 }
 
-.size-options {
+.options {
   clear: both;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.options.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .panel-title {
@@ -33,17 +40,11 @@ fieldset.panel > legend {
 }
 
 .panel-title app-icon {
-  color: var(--primary);
+  color: var(--primary-ink);
 }
 
-/* ---------- Text size ---------- */
-.size-options {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
-.size-option {
+/* ---------- Radio cards (theme + text size) ---------- */
+.option {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -57,30 +58,35 @@ fieldset.panel > legend {
   transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
 }
 
-.size-option:hover {
+.option:hover {
   border-color: var(--line-strong);
 }
 
-.size-option.is-selected {
+.option.is-selected {
   border-color: var(--primary);
   background: var(--primary-softer);
 }
 
-.size-option input {
+.option input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
 
-.size-option:has(input:focus-visible) {
+.option:has(input:focus-visible) {
   outline: 2.5px solid var(--primary);
   outline-offset: 2px;
+}
+
+.option-icon {
+  font-size: 1.4rem;
+  color: var(--primary-ink);
 }
 
 .size-sample {
   font-weight: 800;
   line-height: 1.2;
-  color: var(--primary);
+  color: var(--primary-ink);
 }
 
 .size-sample[data-size='default'] {
@@ -95,17 +101,17 @@ fieldset.panel > legend {
   font-size: 1.6rem;
 }
 
-.size-label {
+.option-label {
   font-size: 0.875rem;
   font-weight: 650;
 }
 
-.size-pct {
+.option-meta {
   font-size: 0.75rem;
   color: var(--ink-soft);
 }
 
-/* ---------- Toggles ---------- */
+/* ---------- Switches ---------- */
 .toggle-row {
   display: flex;
   align-items: center;
@@ -164,7 +170,7 @@ fieldset.panel > legend {
   width: 1.35rem;
   height: 1.35rem;
   border-radius: 50%;
-  background: var(--surface);
+  background: #fff;
   box-shadow: var(--shadow-sm);
   transform: translateY(-50%);
   transition: transform 0.2s var(--ease);
@@ -183,14 +189,13 @@ fieldset.panel > legend {
   margin-top: 0.5rem;
 }
 
-/* ---------- Data ---------- */
 .muted {
   margin-bottom: 0.9rem;
   color: var(--ink-muted);
 }
 
 .danger {
-  color: #b42318;
+  color: var(--danger);
 }
 
 .status {
@@ -201,27 +206,27 @@ fieldset.panel > legend {
   color: var(--success);
 }
 
-/* ---------- Responsive ---------- */
 @media (max-width: 420px) {
-  .size-options {
-    grid-template-columns: 1fr;
+  .options,
+  .options.two {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .size-option {
+  .option {
     flex-direction: row;
     gap: 0.75rem;
     padding: 0.6rem 0.9rem;
     text-align: left;
   }
 
-  .size-pct {
+  .option-meta {
     margin-left: auto;
   }
 }
 
 @media (max-width: 260px) {
   .toggle-icon,
-  .size-pct {
+  .option-meta {
     display: none;
   }
 

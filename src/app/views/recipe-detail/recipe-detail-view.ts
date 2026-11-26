@@ -1,23 +1,8 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  linkedSignal,
-  signal,
-} from '@angular/core';
-import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
-import { APP_NAME } from '../../app.constants';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { EmptyState } from '../../components/empty-state/empty-state';
 import { Icon } from '../../components/icon/icon';
-import { DAY_NAMES, MEAL_SLOTS, MealSlot, WEEK_DAYS, WeekDay } from '../../models/planner.model';
+import { DAY_NAMES, MEAL_SLOTS, MealSlot, PlanEntry, WEEK_DAYS, WeekDay } from '../../models/planner.model';
 import { Recipe } from '../../models/recipe.model';
-import { GroceryStore } from '../../services/grocery-store';
-import { MealPlanStore } from '../../services/meal-plan-store';
-import { RecipeStore } from '../../services/recipe-store';
 import { formatCookTime } from '../../utils/format-cook-time';
 
 /** Today's weekday as a plan key (Mon–Sun). */
@@ -32,28 +17,28 @@ function suggestedSlot(category: string | undefined): MealSlot {
   return 'Dinner';
 }
 
+/** Full recipe screen. Presentational: the selected recipe comes in, user actions go out. */
 @Component({
-  selector: 'app-recipe-detail-page',
-  imports: [RouterLink, Icon, EmptyState],
-  templateUrl: './recipe-detail-page.html',
-  styleUrl: './recipe-detail-page.css',
+  selector: 'app-recipe-detail-view',
+  imports: [Icon, EmptyState],
+  templateUrl: './recipe-detail-view.html',
+  styleUrl: './recipe-detail-view.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RecipeDetailPage {
-  protected readonly store = inject(RecipeStore);
-  protected readonly mealPlan = inject(MealPlanStore);
-  protected readonly groceries = inject(GroceryStore);
-  private readonly title = inject(Title);
+export class RecipeDetailView {
+  readonly recipe = input<Recipe | undefined>(undefined);
+  readonly isFavorite = input(false);
+  readonly onGroceryList = input(false);
 
-  /** Route parameter `:id`, bound by withComponentInputBinding(). */
-  readonly id = input.required<string>();
+  readonly back = output<void>();
+  readonly favoriteToggled = output<number>();
+  readonly groceryToggled = output<number>();
+  readonly planned = output<PlanEntry>();
+  readonly viewPlan = output<void>();
 
-  protected readonly recipe = computed(() => this.store.getRecipe(Number(this.id())));
   protected readonly cookTimeLabel = computed(() => formatCookTime(this.recipe()?.cookTime ?? 0));
 
-  // ── Local UI state ──
-  // linkedSignal = writable state that resets itself whenever the source recipe changes
-  // (e.g. navigating from one recipe page straight to another reuses this component).
+  // linkedSignal = writable local state that resets itself whenever the recipe input changes.
   protected readonly imageFailed = linkedSignal({ source: this.recipe, computation: () => false });
   /** Ingredients ticked off while cooking. */
   protected readonly checkedIngredients = linkedSignal<Recipe | undefined, ReadonlySet<string>>({
@@ -69,18 +54,9 @@ export class RecipeDetailPage {
   protected readonly dayNames = DAY_NAMES;
   protected readonly slots = MEAL_SLOTS;
 
-  protected readonly ingredientProgress = computed(() => {
-    const total = this.recipe()?.ingredients.length ?? 0;
-    return `${this.checkedIngredients().size} of ${total} ready`;
-  });
-
-  constructor() {
-    // Side effect: keep the browser tab title in sync with the recipe being viewed.
-    effect(() => {
-      const recipe = this.recipe();
-      this.title.setTitle(recipe ? `${recipe.name} · ${APP_NAME}` : `Recipe not found · ${APP_NAME}`);
-    });
-  }
+  protected readonly ingredientProgress = computed(
+    () => `${this.checkedIngredients().size} of ${this.recipe()?.ingredients.length ?? 0} ready`,
+  );
 
   protected toggleIngredient(ingredient: string): void {
     this.checkedIngredients.update((current) => {
@@ -102,16 +78,9 @@ export class RecipeDetailPage {
     this.planSlot.set((event.target as HTMLSelectElement).value as MealSlot);
   }
 
-  protected addToPlan(recipeId: number): void {
-    this.mealPlan.assign(this.planDay(), this.planSlot(), recipeId);
+  protected addToPlan(event: Event, recipeId: number): void {
+    event.preventDefault();
+    this.planned.emit({ day: this.planDay(), slot: this.planSlot(), recipeId });
     this.planMessage.set(`Added to ${DAY_NAMES[this.planDay()]} ${this.planSlot().toLowerCase()}.`);
-  }
-
-  protected toggleGrocery(recipeId: number): void {
-    if (this.groceries.isExtraRecipe(recipeId)) {
-      this.groceries.removeRecipe(recipeId);
-    } else {
-      this.groceries.addRecipe(recipeId);
-    }
   }
 }

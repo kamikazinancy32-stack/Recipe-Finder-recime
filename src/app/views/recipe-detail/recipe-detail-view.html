@@ -1,5 +1,5 @@
 <div class="page container">
-  <a class="back btn btn-ghost" routerLink="/"><app-icon name="arrow-left" /> All recipes</a>
+  <button class="back btn btn-ghost" type="button" (click)="back.emit()"><app-icon name="arrow-left" /> All recipes</button>
 
   @if (recipe(); as recipe) {
     <article class="detail" aria-labelledby="recipe-title">
@@ -36,28 +36,28 @@
             <button
               class="btn"
               type="button"
-              [class.btn-outline]="!store.isFavorite(recipe.id)"
-              [class.btn-fav]="store.isFavorite(recipe.id)"
-              [attr.aria-pressed]="store.isFavorite(recipe.id)"
-              (click)="store.toggleFavorite(recipe.id)"
+              [class.btn-outline]="!isFavorite()"
+              [class.btn-fav]="isFavorite()"
+              [attr.aria-pressed]="isFavorite()"
+              (click)="favoriteToggled.emit(recipe.id)"
             >
-              <app-icon name="heart" [filled]="store.isFavorite(recipe.id)" />
-              {{ store.isFavorite(recipe.id) ? 'Saved' : 'Save' }}
+              <app-icon name="heart" [filled]="isFavorite()" />
+              {{ isFavorite() ? 'Saved' : 'Save' }}
             </button>
             <button
               class="btn"
               type="button"
-              [class.btn-soft]="!groceries.isExtraRecipe(recipe.id)"
-              [class.is-on]="groceries.isExtraRecipe(recipe.id)"
-              [attr.aria-pressed]="groceries.isExtraRecipe(recipe.id)"
-              (click)="toggleGrocery(recipe.id)"
+              [class.btn-soft]="!onGroceryList()"
+              [class.is-on]="onGroceryList()"
+              [attr.aria-pressed]="onGroceryList()"
+              (click)="groceryToggled.emit(recipe.id)"
             >
-              <app-icon [name]="groceries.isExtraRecipe(recipe.id) ? 'check' : 'cart'" />
-              {{ groceries.isExtraRecipe(recipe.id) ? 'On grocery list' : 'Add to grocery list' }}
+              <app-icon [name]="onGroceryList() ? 'check' : 'cart'" />
+              {{ onGroceryList() ? 'On grocery list' : 'Add to grocery list' }}
             </button>
           </div>
 
-          <form class="plan-form" (submit)="$event.preventDefault(); addToPlan(recipe.id)">
+          <form class="plan-form" (submit)="addToPlan($event, recipe.id)">
             <fieldset>
               <legend><app-icon name="calendar" /> Add to meal plan</legend>
               <div class="plan-fields">
@@ -83,7 +83,7 @@
             <p class="plan-message" role="status" aria-live="polite">
               @if (planMessage()) {
                 <app-icon name="check" /> {{ planMessage() }}
-                <a routerLink="/meal-plan">View plan</a>
+                <button class="link-btn" type="button" (click)="viewPlan.emit()">View plan</button>
               }
             </p>
           </form>
@@ -123,7 +123,7 @@
     </article>
   } @else {
     <app-empty-state heading="Recipe not found" message="This recipe may have moved. Head back to explore everything else.">
-      <a class="btn btn-primary" routerLink="/">Browse recipes</a>
+      <button class="btn btn-primary" type="button" (click)="back.emit()">Browse recipes</button>
     </app-empty-state>
   }
 </div>

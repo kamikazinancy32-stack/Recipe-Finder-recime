@@ -1,9 +1,9 @@
 <header class="site-header">
   <div class="bar container">
-    <a class="brand" routerLink="/" [attr.aria-label]="appName + ', home'">
+    <button class="brand" type="button" (click)="navigate.emit('discover')" [attr.aria-label]="appName + ', go to Discover'">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" fill="none">
-          <rect width="32" height="32" rx="10" fill="currentColor" />
+          <rect width="32" height="32" rx="10" fill="#2563eb" />
           <!-- Chef's hat: three puffs over a crown, with a tinted band -->
           <g fill="#fff">
             <circle cx="10.6" cy="13.4" r="3.9" />
@@ -16,18 +16,18 @@
         </svg>
       </span>
       <span class="brand-name">{{ appName }}</span>
-    </a>
+    </button>
 
     <nav class="nav" aria-label="Main">
       <ul class="plain nav-list">
-        @for (item of navItems(); track item.path) {
+        @for (item of navItems(); track item.view) {
           <li>
-            <a
+            <button
               class="nav-link"
-              [routerLink]="item.path"
-              routerLinkActive="is-active"
-              ariaCurrentWhenActive="page"
-              [routerLinkActiveOptions]="{ exact: item.exact }"
+              type="button"
+              [class.is-active]="currentSection() === item.view"
+              [attr.aria-current]="currentSection() === item.view ? 'page' : null"
+              (click)="navigate.emit(item.view)"
             >
               <app-icon class="nav-icon" [name]="item.icon" />
               <span class="nav-label">
@@ -39,10 +39,21 @@
                   {{ item.badge > 99 ? '99+' : item.badge }}<span class="sr-only"> {{ item.badgeLabel }}</span>
                 </span>
               }
-            </a>
+            </button>
           </li>
         }
       </ul>
     </nav>
+
+    <button
+      class="theme-toggle"
+      type="button"
+      [attr.aria-label]="themeLabel()"
+      [attr.title]="themeLabel()"
+      [attr.aria-pressed]="theme() === 'dark'"
+      (click)="themeToggle.emit()"
+    >
+      <app-icon [name]="theme() === 'dark' ? 'sun' : 'moon'" />
+    </button>
   </div>
 </header>

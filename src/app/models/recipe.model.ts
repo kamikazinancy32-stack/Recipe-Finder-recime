@@ -11,6 +11,9 @@ export type RecipeCategory =
 /** The category filter also allows "All", which means no category filtering. */
 export type CategoryFilter = RecipeCategory | 'All';
 
+/** How the visible recipe list is ordered. */
+export type SortOption = 'featured' | 'time-asc' | 'time-desc' | 'name';
+
 export interface Recipe {
   readonly id: number;
   readonly name: string;
@@ -29,4 +32,12 @@ export interface Recipe {
 export interface CategoryOption {
   readonly value: CategoryFilter;
   readonly count: number;
+}
+
+/** Search + filter values, saved to localStorage so they survive a reload. */
+export interface FilterState {
+  readonly searchQuery: string;
+  readonly maxCookTime: number;
+  readonly category: CategoryFilter;
+  readonly sortBy: SortOption;
 }

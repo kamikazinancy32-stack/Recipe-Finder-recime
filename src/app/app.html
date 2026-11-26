@@ -1,0 +1,207 @@
+<a class="skip-link" href="#main-content" (click)="skipToMain($event)">Skip to main content</a>
+
+<app-site-header
+  [activeView]="activeView()"
+  [favoriteCount]="favoriteCount()"
+  [plannedMealCount]="plannedMealCount()"
+  [groceryRemaining]="groceryRemaining()"
+  [theme]="theme()"
+  (navigate)="navigate($event)"
+  (themeToggle)="toggleTheme()"
+/>
+
+<main id="main-content" #main tabindex="-1">
+  @switch (activeView()) {
+    <!-- ═══════════ Discover: the core lab screen ═══════════ -->
+    @case ('discover') {
+      <app-hero
+        [searchQuery]="searchQuery()"
+        [totalCount]="totalCount()"
+        [quickRecipeCount]="quickRecipeCount()"
+        [plannedMealCount]="plannedMealCount()"
+        [accentImage]="accentImage()"
+        (searchChange)="setSearchQuery($event)"
+        (searchSubmit)="scrollToResults()"
+        (categoryPick)="browseCategory($event)"
+        (planClick)="navigate('meal-plan')"
+      />
+
+      <section id="explore" class="explore container" aria-labelledby="explore-title">
+        <div class="section-head">
+          <div>
+            <h2 id="explore-title">Explore recipes</h2>
+            <p class="section-lede">Narrow things down by name, ingredient, category or how much time you have.</p>
+          </div>
+
+          <div class="stats" role="status" aria-live="polite" aria-atomic="true">
+            <p class="stat">
+              <span class="stat-value">{{ filteredCount() }}</span>
+              <span class="stat-label">{{ filteredCount() === 1 ? 'recipe' : 'recipes' }} of {{ totalCount() }}</span>
+            </p>
+            @if (filteredCount() > 0) {
+              <p class="stat hide-on-watch">
+                <span class="stat-value">{{ averageCookTime() }}<small> min</small></span>
+                <span class="stat-label">average time</span>
+              </p>
+            }
+          </div>
+        </div>
+
+        <app-recipe-filters
+          [searchQuery]="searchQuery()"
+          [maxCookTime]="maxCookTime()"
+          [cookTimeLimit]="cookTimeLimit()"
+          [selectedCategory]="selectedCategory()"
+          [categoryOptions]="categoryOptions()"
+          [sortBy]="sortBy()"
+          [hasActiveFilters]="hasActiveFilters()"
+          (searchChange)="setSearchQuery($event)"
+          (maxCookTimeChange)="setMaxCookTime($event)"
+          (categoryChange)="setCategory($event)"
+          (sortChange)="setSortBy($event)"
+          (clearFilters)="clearFilters()"
+        />
+
+        <div class="results">
+          @if (filteredCount() > 0) {
+            <ul class="recipe-grid">
+              @for (recipe of filteredRecipes(); track recipe.id) {
+                <li>
+                  <app-recipe-card
+                    [recipe]="recipe"
+                    [isFavorite]="isFavorite(recipe.id)"
+                    [matchedIngredient]="matchedIngredients().get(recipe.id)"
+                    (favoriteToggled)="toggleFavorite($event)"
+                    (opened)="openRecipe($event)"
+                  />
+                </li>
+              }
+            </ul>
+          } @else {
+            <app-empty-state
+              heading="No recipes found"
+              message="Nothing matches your search and filters. Try a different ingredient, another category or a longer cooking time."
+            >
+              <button class="btn btn-primary" type="button" (click)="clearFilters()">
+                <app-icon name="refresh" /> Clear filters
+              </button>
+            </app-empty-state>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- ═══════════ Recipe detail ═══════════ -->
+    @case ('recipe') {
+      @let current = selectedRecipe();
+      <app-recipe-detail-view
+        [recipe]="current"
+        [isFavorite]="current ? isFavorite(current.id) : false"
+        [onGroceryList]="current ? isOnGroceryList(current.id) : false"
+        (back)="navigate('discover')"
+        (favoriteToggled)="toggleFavorite($event)"
+        (groceryToggled)="toggleGroceryRecipe($event)"
+        (planned)="assignMeal($event)"
+        (viewPlan)="navigate('meal-plan')"
+      />
+    }
+
+    <!-- ═══════════ Favorites ═══════════ -->
+    @case ('favorites') {
+      <section class="page container" aria-labelledby="favorites-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow"><app-icon name="heart" /> Your collection</p>
+            <h1 id="favorites-title">Favorites</h1>
+            <p class="section-lede">Recipes you've saved. They're stored on this device, so they'll be here next time.</p>
+          </div>
+          @if (favoriteCount() > 0) {
+            <div class="summary">
+              <p role="status" aria-live="polite">
+                <strong>{{ favoriteCount() }}</strong>
+                {{ favoriteCount() === 1 ? 'recipe' : 'recipes' }} · {{ favoritesCookTime() }}
+              </p>
+              <button class="btn btn-danger-ghost" type="button" (click)="clearFavorites()">
+                <app-icon name="trash" /> Remove all
+              </button>
+            </div>
+          }
+        </div>
+
+        @if (favoriteCount() > 0) {
+          <h2 class="sr-only">Saved recipes</h2>
+          <ul class="recipe-grid">
+            @for (recipe of favoriteRecipes(); track recipe.id) {
+              <li>
+                <app-recipe-card
+                  [recipe]="recipe"
+                  [isFavorite]="true"
+                  (favoriteToggled)="toggleFavorite($event)"
+                  (opened)="openRecipe($event)"
+                />
+              </li>
+            }
+          </ul>
+        } @else {
+          <app-empty-state heading="No favorites yet" message="Tap the heart on any recipe to save it here.">
+            <button class="btn btn-primary" type="button" (click)="navigate('discover')">
+              <app-icon name="compass" /> Discover recipes
+            </button>
+          </app-empty-state>
+        }
+      </section>
+    }
+
+    <!-- ═══════════ Meal plan ═══════════ -->
+    @case ('meal-plan') {
+      <app-meal-plan-view
+        [week]="week()"
+        [plannedMealCount]="plannedMealCount()"
+        [totalSlots]="totalMealSlots"
+        [weeklyCookTime]="weeklyCookTime()"
+        [recipes]="recipes()"
+        (assign)="assignMeal($event)"
+        (remove)="removeMeal($event)"
+        (clear)="clearMealPlan()"
+        (openRecipe)="openRecipe($event)"
+        (openGroceries)="navigate('groceries')"
+      />
+    }
+
+    <!-- ═══════════ Grocery list ═══════════ -->
+    @case ('groceries') {
+      <app-groceries-view
+        [groups]="groceryGroups()"
+        [items]="groceryItems()"
+        [totalCount]="groceryTotal()"
+        [checkedCount]="groceryChecked()"
+        [remainingCount]="groceryRemaining()"
+        [progress]="groceryProgress()"
+        [recipeCount]="groceryRecipes().length"
+        [grouping]="groceryGrouping()"
+        (toggleChecked)="toggleGroceryChecked($event)"
+        (uncheckAll)="uncheckAllGroceries()"
+        (clearExtras)="clearGroceryExtras()"
+        (groupingChange)="setGroceryGrouping($event)"
+        (addItem)="addGroceryItem($event)"
+        (removeItem)="removeGroceryItem($event)"
+        (planMeals)="navigate('meal-plan')"
+        (browse)="navigate('discover')"
+      />
+    }
+
+    <!-- ═══════════ Settings ═══════════ -->
+    @case ('settings') {
+      <app-settings-view
+        [settings]="settings()"
+        [theme]="theme()"
+        (settingsChange)="updateSettings($event)"
+        (themeChange)="setTheme($event)"
+        (reset)="resetSettings()"
+        (clearData)="clearAllData()"
+      />
+    }
+  }
+</main>
+
+<app-site-footer (navigate)="navigate($event)" />

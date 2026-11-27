@@ -33,9 +33,9 @@
   --shadow-card-hover: 0 2px 4px rgb(22 58 52 / 0.08), 0 14px 30px -8px rgb(22 58 52 / 0.2);
 
   /* Layout & motion */
-  --container: 1192px;
+  --container: 1120px;
   --gutter: 16px;
-  --section-gap: clamp(4rem, 9vw, 6rem);
+  --section-gap: clamp(3rem, 6vw, 4.5rem);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --focus-ring: 0 0 0 2px var(--cream), 0 0 0 4px var(--green-900);
 
@@ -93,17 +93,17 @@ h4 {
 }
 
 h1 {
-  font-size: clamp(2.6rem, 6.5vw, 4.25rem);
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
   letter-spacing: -0.035em;
   line-height: 1.1;
 }
 
 h2 {
-  font-size: clamp(2rem, 4.5vw, 3rem);
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
 }
 
 h3 {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
 }
 
 p {
@@ -217,8 +217,8 @@ ol.plain {
 }
 
 .btn-lg {
-  padding: 1rem 1.5rem;
-  font-size: 1.25rem;
+  padding: 0.85rem 1.4rem;
+  font-size: 1.0625rem;
 }
 
 .btn-primary {

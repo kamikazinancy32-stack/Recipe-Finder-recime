@@ -59,7 +59,7 @@
 /* Title stays on one line; long names end with an ellipsis. */
 .title {
   overflow: hidden;
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 800;
   white-space: nowrap;
   text-overflow: ellipsis;

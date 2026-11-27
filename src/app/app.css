@@ -15,7 +15,7 @@ main:focus {
 
 /* ---------- Recipes page ---------- */
 .recipes {
-  padding-top: clamp(3rem, 8vw, 5rem);
+  padding-top: clamp(2.5rem, 6vw, 3.5rem);
 }
 
 .recipes-head {
@@ -28,11 +28,11 @@ main:focus {
 }
 
 .recipes-head h1 {
-  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-size: clamp(2rem, 4vw, 2.75rem);
 }
 
 .recipes-head p {
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
 }
 
 .count {

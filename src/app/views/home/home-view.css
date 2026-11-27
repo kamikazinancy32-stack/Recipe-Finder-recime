@@ -19,14 +19,14 @@
 .feature-icon {
   display: inline-grid;
   place-items: center;
-  width: 3.75rem;
-  height: 3.75rem;
-  margin-bottom: 1.5rem;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--white);
   color: var(--green-900);
-  font-size: 1.6rem;
+  font-size: 1.3rem;
 }
 
 .feature h3 {
@@ -34,7 +34,7 @@
 }
 
 .feature p {
-  font-size: 1.125rem;
+  font-size: 1rem;
 }
 
 /* ---------- Built for real life ---------- */
@@ -46,8 +46,8 @@
 .real-life-copy {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  font-size: 1.125rem;
+  gap: 1rem;
+  font-size: 1.0625rem;
 }
 
 .real-life-copy h2 {
@@ -80,7 +80,7 @@
   flex-direction: column;
   align-items: center;
   gap: 1rem;
-  padding: clamp(3rem, 8vw, 5rem) clamp(1.5rem, 5vw, 3rem);
+  padding: clamp(2.5rem, 6vw, 3.5rem) clamp(1.5rem, 5vw, 3rem);
   overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--sage);
@@ -89,8 +89,8 @@
 
 .cta p {
   max-width: 34rem;
-  margin-bottom: 1rem;
-  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.0625rem;
 }
 
 .deco {
@@ -176,6 +176,6 @@
   }
 
   .real-life-copy {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
 }

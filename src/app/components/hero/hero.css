@@ -1,5 +1,5 @@
 .hero {
-  padding-top: clamp(3rem, 8vw, 5rem);
+  padding-top: clamp(2.5rem, 6vw, 3.5rem);
 }
 
 /* Text is left-aligned on mobile/tablet and centred on desktop. */
@@ -17,14 +17,14 @@ h1 {
 .lede {
   max-width: 36rem;
   margin-bottom: 1rem;
-  font-size: 1.25rem;
-  line-height: 1.4;
+  font-size: 1.125rem;
+  line-height: 1.5;
 }
 
 /* ---------- Photo + decorative curve ---------- */
 .media {
   position: relative;
-  margin-top: clamp(2.5rem, 6vw, 4rem);
+  margin-top: clamp(2rem, 5vw, 3rem);
   /* The curve is wider than the screen; clip it here so the page never scrolls sideways. */
   overflow-x: clip;
 }
@@ -78,7 +78,7 @@ h1 {
   }
 
   .frame {
-    aspect-ratio: 16 / 9;
-    border-width: 12px;
+    aspect-ratio: 21 / 9;
+    border-width: 10px;
   }
 }

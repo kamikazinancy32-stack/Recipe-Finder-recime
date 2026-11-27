@@ -10,7 +10,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 4.75rem;
+  min-height: 4rem;
 }
 
 /* ---------- Brand ---------- */
@@ -36,7 +36,7 @@
   overflow: hidden;
   color: var(--green-900);
   font-family: var(--font-heading);
-  font-size: 1.25rem;
+  font-size: 1.125rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   white-space: nowrap;

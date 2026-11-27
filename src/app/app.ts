@@ -1,4 +1,4 @@
-import { DOCUMENT, ViewportScroller } from '@angular/common';
+import { ViewportScroller } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,96 +15,50 @@ import {
 import { Title } from '@angular/platform-browser';
 import { APP_NAME } from './app.constants';
 import { EmptyState } from './components/empty-state/empty-state';
-import { Hero } from './components/hero/hero';
-import { Icon } from './components/icon/icon';
 import { RecipeCard } from './components/recipe-card/recipe-card';
 import { RecipeFilters } from './components/recipe-filters/recipe-filters';
 import { SiteFooter } from './components/site-footer/site-footer';
 import { SiteHeader } from './components/site-header/site-header';
-import { DEFAULT_SETTINGS, Settings, Theme, View } from './models/app.model';
-import { MealSlot, PlanEntry, WeekDay } from './models/planner.model';
-import { CategoryFilter, FilterState, Recipe, SortOption } from './models/recipe.model';
-import { formatCookTime } from './utils/format-cook-time';
-import {
-  GroceryGrouping,
-  TOTAL_MEAL_SLOTS,
-  buildGroceryItems,
-  buildWeek,
-  customItemKey,
-  groupGroceryItems,
-  isPlanEntryArray,
-  normalizeItemName,
-  sameSlot,
-} from './utils/planner-utils';
-import {
-  COOK_TIME_MIN,
-  QUICK_COOK_TIME,
-  buildCategoryOptions,
-  cookTimeCeiling,
-  findMatchedIngredients,
-  matchesQuery,
-  sortRecipes,
-} from './utils/recipe-utils';
-import { isNumberArray, isStringArray, loadFromStorage, saveToStorage } from './utils/storage';
-import { GroceriesView } from './views/groceries/groceries-view';
-import { MealPlanView } from './views/meal-plan/meal-plan-view';
+import { NavView, View } from './models/app.model';
+import { FilterState, Recipe, TimeLimit } from './models/recipe.model';
+import { findMatchedIngredients, matchesQuery, withinLimit } from './utils/recipe-utils';
+import { loadFromStorage, saveToStorage } from './utils/storage';
+import { AboutView } from './views/about/about-view';
+import { HomeView } from './views/home/home-view';
 import { RecipeDetailView } from './views/recipe-detail/recipe-detail-view';
-import { SettingsView } from './views/settings/settings-view';
 
 /** localStorage keys for everything the app remembers between visits. */
 export const STORAGE_KEYS = {
-  filters: 'recime:filters',
-  favorites: 'recime:favorite-ids',
-  mealPlan: 'recime:meal-plan',
-  groceryRecipes: 'recime:grocery-recipes',
-  groceryCustom: 'recime:grocery-custom',
-  groceryChecked: 'recime:grocery-checked',
-  settings: 'recime:settings',
-  theme: 'recime:theme',
+  filters: 'healthy-recipe-finder:filters',
 } as const;
 
-const VIEW_TITLES: Readonly<Record<Exclude<View, 'recipe'>, string>> = {
-  discover: 'Discover',
-  favorites: 'Favorites',
-  'meal-plan': 'Meal Plan',
-  groceries: 'Grocery List',
-  settings: 'Settings',
+const VIEW_TITLES: Readonly<Record<NavView, string>> = {
+  home: 'Healthy meals, zero fuss',
+  about: 'About',
+  recipes: 'Recipes',
 };
 
 /**
- * Recime: the Reactive Recipe Finder.
+ * Healthy Recipe Finder.
  *
  * Following the lab guidelines, this one component owns ALL application state:
- * no router (the visible screen is a signal), no services (child components get
+ * no router (the visible page is a signal), no services (child components get
  * data through signal inputs and report back through outputs), and the static
  * recipe data is defined at the bottom of this file.
  *
  *   1. signal()   – writable source state
  *   2. computed() – everything derived from it
- *   3. effect()   – side effects only (logging, localStorage, <html> attributes, title)
+ *   3. effect()   – side effects only (logging, localStorage, page title)
  *   4. methods    – the only places state changes (.set / .update, always immutable)
  */
 @Component({
   selector: 'app-root',
-  imports: [
-    SiteHeader,
-    SiteFooter,
-    Hero,
-    RecipeFilters,
-    RecipeCard,
-    EmptyState,
-    Icon,
-    RecipeDetailView,
-    MealPlanView,
-    GroceriesView,
-    SettingsView,
-  ],
+  imports: [SiteHeader, SiteFooter, HomeView, AboutView, RecipeFilters, RecipeCard, EmptyState, RecipeDetailView],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  private readonly document = inject(DOCUMENT);
   private readonly title = inject(Title);
   private readonly scroller = inject(ViewportScroller);
   private readonly injector = inject(Injector);
@@ -119,90 +73,41 @@ export class App {
 
   // ═══════════════════════════ 1. Writable signals ═══════════════════════════
 
-  // Lab core: recipes, search query and cook-time filter.
   private readonly recipesState = signal<readonly Recipe[]>(RECIPES);
   private readonly searchQueryState = signal(this.savedFilters.searchQuery);
-  private readonly maxCookTimeState = signal(this.savedFilters.maxCookTime);
-  private readonly categoryState = signal<CategoryFilter>(this.savedFilters.category);
-  private readonly sortByState = signal<SortOption>(this.savedFilters.sortBy);
-
-  // Stretch goals: favourites and theme.
-  private readonly favoriteIdsState = signal<readonly number[]>(
-    loadFromStorage(STORAGE_KEYS.favorites, [], isNumberArray),
-  );
-  private readonly themeState = signal<Theme>(
-    loadFromStorage(STORAGE_KEYS.theme, prefersDark() ? 'dark' : 'light', isTheme),
-  );
+  private readonly maxPrepTimeState = signal<TimeLimit>(this.savedFilters.maxPrepTime);
+  private readonly maxCookTimeState = signal<TimeLimit>(this.savedFilters.maxCookTime);
 
   // Navigation without a router.
-  private readonly activeViewState = signal<View>('discover');
+  private readonly activeViewState = signal<View>('home');
   private readonly selectedRecipeIdState = signal<number | null>(null);
-
-  // Meal plan & grocery list.
-  private readonly mealPlanState = signal<readonly PlanEntry[]>(
-    loadFromStorage(STORAGE_KEYS.mealPlan, [], isPlanEntryArray),
-  );
-  private readonly groceryRecipeIdsState = signal<readonly number[]>(
-    loadFromStorage(STORAGE_KEYS.groceryRecipes, [], isNumberArray),
-  );
-  private readonly groceryCustomState = signal<readonly string[]>(
-    loadFromStorage(STORAGE_KEYS.groceryCustom, [], isStringArray),
-  );
-  private readonly groceryCheckedState = signal<readonly string[]>(
-    loadFromStorage(STORAGE_KEYS.groceryChecked, [], isStringArray),
-  );
-  private readonly groceryGroupingState = signal<GroceryGrouping>('aisle');
-
-  // Accessibility preferences.
-  private readonly settingsState = signal<Settings>(
-    loadFromStorage(STORAGE_KEYS.settings, DEFAULT_SETTINGS, isSettings),
-  );
 
   // Read-only views: the template and tests can read these, but only methods can write.
   readonly recipes = this.recipesState.asReadonly();
   readonly searchQuery = this.searchQueryState.asReadonly();
+  readonly maxPrepTime = this.maxPrepTimeState.asReadonly();
   readonly maxCookTime = this.maxCookTimeState.asReadonly();
-  readonly selectedCategory = this.categoryState.asReadonly();
-  readonly sortBy = this.sortByState.asReadonly();
-  readonly favoriteIds = this.favoriteIdsState.asReadonly();
-  readonly theme = this.themeState.asReadonly();
   readonly activeView = this.activeViewState.asReadonly();
-  readonly mealPlan = this.mealPlanState.asReadonly();
-  readonly groceryGrouping = this.groceryGroupingState.asReadonly();
-  readonly settings = this.settingsState.asReadonly();
 
   // ═══════════════════════════ 2. Computed signals ═══════════════════════════
 
   /** Search text trimmed and lower-cased once, so matching is case-insensitive. */
   private readonly normalizedQuery = computed(() => this.searchQueryState().trim().toLowerCase());
 
-  /** Slider maximum: the longest recipe, rounded up to the slider step. */
-  readonly cookTimeLimit = computed(() => cookTimeCeiling(this.recipesState()));
-
-  /** THE core derived state: recipes matching search + category + max time, then sorted. */
+  /** THE core derived state: recipes matching the search and both time limits. */
   readonly filteredRecipes = computed(() => {
     const query = this.normalizedQuery();
-    const maxCookTime = this.maxCookTimeState();
-    const category = this.categoryState();
-    const matching = this.recipesState().filter(
+    const maxPrep = this.maxPrepTimeState();
+    const maxCook = this.maxCookTimeState();
+    return this.recipesState().filter(
       (recipe) =>
-        recipe.cookTime <= maxCookTime &&
-        (category === 'All' || recipe.category === category) &&
-        matchesQuery(recipe, query),
+        withinLimit(recipe.prepTime, maxPrep) && withinLimit(recipe.cookTime, maxCook) && matchesQuery(recipe, query),
     );
-    return sortRecipes(matching, this.sortByState());
   });
 
   /** Total number of filtered recipes (required by the lab). */
   readonly filteredCount = computed(() => this.filteredRecipes().length);
   readonly totalCount = computed(() => this.recipesState().length);
-
-  readonly averageCookTime = computed(() => {
-    const visible = this.filteredRecipes();
-    return visible.length === 0
-      ? 0
-      : Math.round(visible.reduce((sum, recipe) => sum + recipe.cookTime, 0) / visible.length);
-  });
 
   /** Why a recipe matched, e.g. "Contains garlic" (only for ingredient matches). */
   readonly matchedIngredients = computed(() =>
@@ -210,33 +115,11 @@ export class App {
   );
 
   readonly hasActiveFilters = computed(
-    () =>
-      this.normalizedQuery() !== '' ||
-      this.categoryState() !== 'All' ||
-      this.sortByState() !== 'featured' ||
-      this.maxCookTimeState() < this.cookTimeLimit(),
-  );
-
-  readonly categoryOptions = computed(() => buildCategoryOptions(this.recipesState()));
-  readonly quickRecipeCount = computed(
-    () => this.recipesState().filter((recipe) => recipe.cookTime <= QUICK_COOK_TIME).length,
-  );
-  readonly accentImage = computed(
-    () => this.recipesState().find((recipe) => recipe.category === 'Breakfast')?.image ?? '',
+    () => this.normalizedQuery() !== '' || this.maxPrepTimeState() !== null || this.maxCookTimeState() !== null,
   );
 
   readonly recipesById = computed(
     () => new Map(this.recipesState().map((recipe) => [recipe.id, recipe] as const)),
-  );
-  private readonly favoriteIdSet = computed(() => new Set(this.favoriteIdsState()));
-  readonly favoriteRecipes = computed(() =>
-    this.favoriteIdsState()
-      .map((id) => this.recipesById().get(id))
-      .filter((recipe): recipe is Recipe => recipe !== undefined),
-  );
-  readonly favoriteCount = computed(() => this.favoriteRecipes().length);
-  readonly favoritesCookTime = computed(() =>
-    formatCookTime(this.favoriteRecipes().reduce((sum, recipe) => sum + recipe.cookTime, 0)),
   );
 
   readonly selectedRecipe = computed(() => {
@@ -244,32 +127,7 @@ export class App {
     return id === null ? undefined : this.recipesById().get(id);
   });
 
-  // Meal plan
-  readonly week = computed(() => buildWeek(this.mealPlanState(), this.recipesById()));
-  readonly plannedMealCount = computed(() => this.mealPlanState().length);
-  readonly weeklyCookTime = computed(() => this.week().reduce((sum, day) => sum + day.totalCookTime, 0));
-  readonly totalMealSlots = TOTAL_MEAL_SLOTS;
-
-  // Grocery list: derived entirely from the meal plan + extras, never stored itself.
-  readonly groceryRecipes = computed<readonly Recipe[]>(() => {
-    const byId = this.recipesById();
-    const ids = new Set([...this.mealPlanState().map((entry) => entry.recipeId), ...this.groceryRecipeIdsState()]);
-    return [...ids].map((id) => byId.get(id)).filter((recipe): recipe is Recipe => recipe !== undefined);
-  });
-  readonly groceryItems = computed(() =>
-    buildGroceryItems(this.groceryRecipes(), this.groceryCustomState(), this.groceryCheckedState()),
-  );
-  readonly groceryGroups = computed(() =>
-    groupGroceryItems(this.groceryItems(), this.groceryRecipes(), this.groceryGroupingState()),
-  );
-  readonly groceryTotal = computed(() => this.groceryItems().length);
-  readonly groceryChecked = computed(() => this.groceryItems().filter((item) => item.checked).length);
-  readonly groceryRemaining = computed(() => this.groceryTotal() - this.groceryChecked());
-  readonly groceryProgress = computed(() =>
-    this.groceryTotal() === 0 ? 0 : Math.round((this.groceryChecked() / this.groceryTotal()) * 100),
-  );
-
-  /** Browser-tab title for the current screen. */
+  /** Browser-tab title for the current page. */
   private readonly pageTitle = computed(() => {
     const view = this.activeViewState();
     const label = view === 'recipe' ? (this.selectedRecipe()?.name ?? 'Recipe not found') : VIEW_TITLES[view];
@@ -280,57 +138,33 @@ export class App {
 
   constructor() {
     // Logs search changes. The match count is read with `untracked`, so this effect
-    // depends ONLY on the search query (a category change won't re-run it).
+    // depends ONLY on the search query (a time-filter change won't re-run it).
     effect(() => {
       const query = this.searchQueryState();
       const matches = untracked(this.filteredCount);
       console.info(
-        `[Recime] Search query changed → "${query}" (${matches} matching ${matches === 1 ? 'recipe' : 'recipes'})`,
+        `[Recipe Finder] Search query changed → "${query}" (${matches} matching ${matches === 1 ? 'recipe' : 'recipes'})`,
       );
     });
 
-    // Logs cook-time filter changes.
+    // Logs time-filter changes.
     effect(() => {
-      const minutes = this.maxCookTimeState();
-      const unlimited = minutes >= untracked(this.cookTimeLimit);
-      console.info(`[Recime] Max cooking time changed → ${unlimited ? 'any duration' : `${minutes} min`}`);
+      const prep = this.maxPrepTimeState();
+      const cook = this.maxCookTimeState();
+      console.info(`[Recipe Finder] Time filters changed → prep: ${describeLimit(prep)}, cook: ${describeLimit(cook)}`);
     });
 
-    // Stretch goal: persists search/filter/sort state so it survives a reload.
+    // Persists search/filter state so it survives a reload.
     effect(() => {
       const filters: FilterState = {
         searchQuery: this.searchQueryState(),
+        maxPrepTime: this.maxPrepTimeState(),
         maxCookTime: this.maxCookTimeState(),
-        category: this.categoryState(),
-        sortBy: this.sortByState(),
       };
       saveToStorage(STORAGE_KEYS.filters, filters);
     });
 
-    // Persists favourites, the meal plan and the grocery list.
-    effect(() => saveToStorage(STORAGE_KEYS.favorites, this.favoriteIdsState()));
-    effect(() => saveToStorage(STORAGE_KEYS.mealPlan, this.mealPlanState()));
-    effect(() => {
-      saveToStorage(STORAGE_KEYS.groceryRecipes, this.groceryRecipeIdsState());
-      saveToStorage(STORAGE_KEYS.groceryCustom, this.groceryCustomState());
-      saveToStorage(STORAGE_KEYS.groceryChecked, this.groceryCheckedState());
-    });
-
-    // Stretch goal: applies the theme and accessibility settings to <html> and saves them.
-    effect(() => {
-      const theme = this.themeState();
-      const { textSize, highContrast, reduceMotion, underlineLinks } = this.settingsState();
-      const root = this.document.documentElement;
-      root.dataset['theme'] = theme;
-      root.dataset['textSize'] = textSize;
-      root.dataset['contrast'] = highContrast ? 'high' : 'normal';
-      root.dataset['motion'] = reduceMotion ? 'reduce' : 'normal';
-      root.dataset['links'] = underlineLinks ? 'underline' : 'normal';
-      saveToStorage(STORAGE_KEYS.theme, theme);
-      saveToStorage(STORAGE_KEYS.settings, this.settingsState());
-    });
-
-    // Keeps the browser-tab title in sync with the current screen.
+    // Keeps the browser-tab title in sync with the current page.
     effect(() => this.title.setTitle(this.pageTitle()));
   }
 
@@ -340,7 +174,7 @@ export class App {
   navigate(view: View): void {
     this.activeViewState.set(view);
     this.scroller.scrollToPosition([0, 0]);
-    // After the new screen renders, move keyboard/screen-reader focus to it.
+    // After the new page renders, move keyboard/screen-reader focus to it.
     afterNextRender(() => this.main().nativeElement.focus({ preventScroll: true }), {
       injector: this.injector,
     });
@@ -357,163 +191,40 @@ export class App {
     this.main().nativeElement.focus();
   }
 
-  // ── Search, filters & sorting ──
+  // ── Search & filters ──
   setSearchQuery(query: string): void {
     this.searchQueryState.set(query);
   }
 
-  setMaxCookTime(minutes: number): void {
-    if (!Number.isNaN(minutes)) {
-      this.maxCookTimeState.set(Math.min(Math.max(minutes, COOK_TIME_MIN), this.cookTimeLimit()));
-    }
+  setMaxPrepTime(minutes: TimeLimit): void {
+    this.maxPrepTimeState.set(normalizeLimit(minutes));
   }
 
-  setCategory(category: CategoryFilter): void {
-    this.categoryState.set(category);
-  }
-
-  setSortBy(sortBy: SortOption): void {
-    this.sortByState.set(sortBy);
+  setMaxCookTime(minutes: TimeLimit): void {
+    this.maxCookTimeState.set(normalizeLimit(minutes));
   }
 
   clearFilters(): void {
     this.searchQueryState.set('');
-    this.categoryState.set('All');
-    this.sortByState.set('featured');
-    this.maxCookTimeState.set(this.cookTimeLimit());
-  }
-
-  /** Scrolls from the hero to the results (the search itself is already live). */
-  protected scrollToResults(): void {
-    this.scroller.scrollToAnchor('explore');
-  }
-
-  protected browseCategory(category: CategoryFilter): void {
-    this.setCategory(category);
-    this.scrollToResults();
-  }
-
-  // ── Favourites ──
-  toggleFavorite(recipeId: number): void {
-    this.favoriteIdsState.update((ids) =>
-      ids.includes(recipeId) ? ids.filter((id) => id !== recipeId) : [...ids, recipeId],
-    );
-  }
-
-  clearFavorites(): void {
-    this.favoriteIdsState.set([]);
-  }
-
-  isFavorite(recipeId: number): boolean {
-    return this.favoriteIdSet().has(recipeId);
-  }
-
-  // ── Theme & settings ──
-  toggleTheme(): void {
-    this.themeState.update((theme) => (theme === 'dark' ? 'light' : 'dark'));
-  }
-
-  setTheme(theme: Theme): void {
-    this.themeState.set(theme);
-  }
-
-  updateSettings(settings: Settings): void {
-    this.settingsState.set(settings);
-  }
-
-  resetSettings(): void {
-    this.settingsState.set(DEFAULT_SETTINGS);
-  }
-
-  // ── Meal plan ──
-  assignMeal(entry: PlanEntry): void {
-    this.mealPlanState.update((entries) => [...entries.filter((item) => !sameSlot(item, entry)), entry]);
-  }
-
-  removeMeal(slot: { day: WeekDay; slot: MealSlot }): void {
-    this.mealPlanState.update((entries) => entries.filter((item) => !sameSlot(item, slot)));
-  }
-
-  clearMealPlan(): void {
-    this.mealPlanState.set([]);
-  }
-
-  // ── Grocery list ──
-  isOnGroceryList(recipeId: number): boolean {
-    return this.groceryRecipeIdsState().includes(recipeId);
-  }
-
-  toggleGroceryRecipe(recipeId: number): void {
-    this.groceryRecipeIdsState.update((ids) =>
-      ids.includes(recipeId) ? ids.filter((id) => id !== recipeId) : [...ids, recipeId],
-    );
-  }
-
-  addGroceryItem(name: string): void {
-    const trimmed = name.trim();
-    const exists = this.groceryCustomState().some((item) => normalizeItemName(item) === normalizeItemName(trimmed));
-    if (trimmed && !exists) {
-      this.groceryCustomState.update((items) => [...items, trimmed]);
-    }
-  }
-
-  removeGroceryItem(name: string): void {
-    this.groceryCustomState.update((items) => items.filter((item) => item !== name));
-    this.groceryCheckedState.update((keys) => keys.filter((key) => key !== customItemKey(name)));
-  }
-
-  toggleGroceryChecked(key: string): void {
-    this.groceryCheckedState.update((keys) =>
-      keys.includes(key) ? keys.filter((item) => item !== key) : [...keys, key],
-    );
-  }
-
-  uncheckAllGroceries(): void {
-    this.groceryCheckedState.set([]);
-  }
-
-  /** Removes extra recipes, custom items and ticks. Planned meals stay in the plan. */
-  clearGroceryExtras(): void {
-    this.groceryRecipeIdsState.set([]);
-    this.groceryCustomState.set([]);
-    this.groceryCheckedState.set([]);
-  }
-
-  setGroceryGrouping(grouping: GroceryGrouping): void {
-    this.groceryGroupingState.set(grouping);
-  }
-
-  /** Clears favourites, the plan and the list (preferences are kept). */
-  clearAllData(): void {
-    this.clearFavorites();
-    this.clearMealPlan();
-    this.clearGroceryExtras();
+    this.maxPrepTimeState.set(null);
+    this.maxCookTimeState.set(null);
   }
 }
 
 // ═══════════════════════════ Helpers & validation ═══════════════════════════
 
-function prefersDark(): boolean {
-  return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
+/** Rejects NaN and negative numbers, which would hide every recipe. */
+function normalizeLimit(minutes: TimeLimit): TimeLimit {
+  return minutes === null || Number.isNaN(minutes) || minutes < 0 ? null : minutes;
 }
 
-function isTheme(value: unknown): value is Theme {
-  return value === 'light' || value === 'dark';
+function describeLimit(limit: TimeLimit): string {
+  return limit === null ? 'any' : `${limit} min`;
 }
 
-function isSettings(value: unknown): value is Settings {
-  const candidate = value as Partial<Settings> | null;
-  return (
-    typeof candidate === 'object' &&
-    candidate !== null &&
-    ['default', 'large', 'x-large'].includes(candidate.textSize as string) &&
-    typeof candidate.highContrast === 'boolean' &&
-    typeof candidate.reduceMotion === 'boolean' &&
-    typeof candidate.underlineLinks === 'boolean'
-  );
+function isTimeLimit(value: unknown): value is TimeLimit {
+  return value === null || (typeof value === 'number' && value >= 0);
 }
-
-const SORT_OPTIONS: readonly SortOption[] = ['featured', 'time-asc', 'time-desc', 'name'];
 
 function isFilterState(value: unknown): value is FilterState {
   const candidate = value as Partial<FilterState> | null;
@@ -521,9 +232,8 @@ function isFilterState(value: unknown): value is FilterState {
     typeof candidate === 'object' &&
     candidate !== null &&
     typeof candidate.searchQuery === 'string' &&
-    typeof candidate.maxCookTime === 'number' &&
-    typeof candidate.category === 'string' &&
-    SORT_OPTIONS.includes(candidate.sortBy as SortOption)
+    isTimeLimit(candidate.maxPrepTime) &&
+    isTimeLimit(candidate.maxCookTime)
   );
 }
 
@@ -542,6 +252,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'Silky ribbons of fettuccine tossed with seared chicken, sun-dried tomatoes and wilted spinach in a garlicky parmesan cream.',
     ingredients: ['fettuccine', 'chicken breast', 'sun-dried tomatoes', 'spinach', 'garlic', 'heavy cream', 'parmesan'],
+    prepTime: 10,
     cookTime: 35,
     servings: 4,
     image: unsplash('1551183053-bf91a1d81141'),
@@ -559,6 +270,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'A bright weeknight pasta with homemade basil pesto, sweet cherry tomatoes and a handful of peppery rocket.',
     ingredients: ['farfalle', 'basil', 'pine nuts', 'parmesan', 'garlic', 'olive oil', 'cherry tomatoes', 'rocket'],
+    prepTime: 10,
     cookTime: 20,
     servings: 4,
     image: unsplash('1473093295043-cdd812d0e601'),
@@ -576,6 +288,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'Juicy shrimp sizzled in butter, garlic and chilli, finished with lemon zest and parsley over al dente spaghetti.',
     ingredients: ['spaghetti', 'shrimp', 'garlic', 'butter', 'chilli flakes', 'lemon', 'parsley', 'cherry tomatoes'],
+    prepTime: 10,
     cookTime: 25,
     servings: 2,
     image: unsplash('1563379926898-05f4575a45d8'),
@@ -593,6 +306,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'A rich, deeply savoury beef and tomato ragù simmered low and slow, then folded through penne with plenty of parmesan.',
     ingredients: ['penne', 'ground beef', 'onion', 'carrot', 'celery', 'tomato passata', 'red wine', 'parmesan'],
+    prepTime: 15,
     cookTime: 75,
     servings: 6,
     image: unsplash('1621996346565-e3dbc646d9a9'),
@@ -610,6 +324,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'Crisp greens, toasted walnuts, red onion, olives and creamy feta with a sharp lemon and oregano vinaigrette.',
     ingredients: ['mixed greens', 'walnuts', 'feta', 'red onion', 'olives', 'carrot', 'lemon', 'olive oil', 'oregano'],
+    prepTime: 15,
     cookTime: 15,
     servings: 2,
     image: unsplash('1540189549336-e6e99c3679fe'),
@@ -627,6 +342,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'A colourful, crunchy bowl of chickpeas, avocado, roasted sweet potato and pickled radish with a tahini drizzle.',
     ingredients: ['chickpeas', 'avocado', 'sweet potato', 'cherry tomatoes', 'red cabbage', 'radish', 'lettuce', 'tahini'],
+    prepTime: 15,
     cookTime: 30,
     servings: 2,
     image: unsplash('1512621776951-a57141f2eefd'),
@@ -644,6 +360,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'Tall, tender diner-style pancakes with golden edges, served with sliced banana and a generous pour of maple syrup.',
     ingredients: ['flour', 'buttermilk', 'eggs', 'butter', 'baking powder', 'sugar', 'banana', 'maple syrup'],
+    prepTime: 10,
     cookTime: 25,
     servings: 4,
     image: unsplash('1567620905732-2d1ec7ab7445'),
@@ -661,6 +378,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'Thick slices of brioche soaked in vanilla custard, pan-fried until caramelised and piled with fresh fruit.',
     ingredients: ['brioche', 'eggs', 'milk', 'vanilla', 'cinnamon', 'blueberries', 'banana', 'powdered sugar'],
+    prepTime: 10,
     cookTime: 20,
     servings: 2,
     image: unsplash('1484723091739-30a097e8f929'),
@@ -678,6 +396,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'Chicken breasts marinated in lemon, garlic and rosemary, grilled until charred and served with sweet peppers.',
     ingredients: ['chicken breast', 'lemon', 'garlic', 'rosemary', 'olive oil', 'bell peppers', 'zucchini'],
+    prepTime: 15,
     cookTime: 30,
     servings: 4,
     image: unsplash('1532550907401-a500c9a57435'),
@@ -695,6 +414,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'A whole chicken rubbed with herb butter and roasted in a cast-iron pan until the skin is golden and crackling.',
     ingredients: ['whole chicken', 'butter', 'thyme', 'garlic', 'lemon', 'parsley', 'carrots', 'onion'],
+    prepTime: 20,
     cookTime: 90,
     servings: 6,
     image: unsplash('1598103442097-8b74394b95c6'),
@@ -712,6 +432,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'Tender chicken in a mellow, spiced tomato and butter sauce, finished with cream and served over fluffy basmati rice.',
     ingredients: ['chicken thighs', 'yogurt', 'garam masala', 'tomato', 'butter', 'cream', 'ginger', 'garlic', 'basmati rice'],
+    prepTime: 20,
     cookTime: 45,
     servings: 4,
     image: unsplash('1588166524941-3bf61a9c41db'),
@@ -729,6 +450,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'Saffron-scented rice cooked in one wide pan with prawns, peppers and peas, crowned with lemon wedges.',
     ingredients: ['paella rice', 'prawns', 'saffron', 'chorizo', 'bell peppers', 'peas', 'garlic', 'lemon', 'chicken stock'],
+    prepTime: 20,
     cookTime: 55,
     servings: 6,
     image: unsplash('1512058564366-18510be2db19'),
@@ -746,6 +468,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'Golden pan-fried tofu with sticky rice, edamame, sweetcorn and pickled cabbage, all drizzled with soy-ginger glaze.',
     ingredients: ['tofu', 'jasmine rice', 'edamame', 'sweetcorn', 'red cabbage', 'cherry tomatoes', 'soy sauce', 'ginger'],
+    prepTime: 15,
     cookTime: 30,
     servings: 2,
     image: unsplash('1546069901-ba9599a7e63c'),
@@ -763,6 +486,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'Flaky roasted salmon on herby quinoa with green beans, blistered tomatoes and a sprinkle of toasted seeds.',
     ingredients: ['salmon', 'quinoa', 'green beans', 'cherry tomatoes', 'pumpkin seeds', 'lemon', 'dill', 'olive oil'],
+    prepTime: 15,
     cookTime: 35,
     servings: 2,
     image: unsplash('1547592180-85f173990554'),
@@ -780,6 +504,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'A velvety, gently spiced soup of roasted squash and onion, topped with crumbled feta and toasted pumpkin seeds.',
     ingredients: ['butternut squash', 'onion', 'garlic', 'vegetable stock', 'nutmeg', 'feta', 'pumpkin seeds'],
+    prepTime: 15,
     cookTime: 40,
     servings: 4,
     image: unsplash('1476718406336-bb5a9690ee2a'),
@@ -797,6 +522,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'A fragrant coconut broth with red curry paste, crisp vegetables, Thai basil and a gentle kick of chilli.',
     ingredients: ['red curry paste', 'coconut milk', 'eggplant', 'red chilli', 'thai basil', 'lime', 'fish sauce', 'garlic'],
+    prepTime: 10,
     cookTime: 35,
     servings: 4,
     image: unsplash('1455619452474-d2be8b1e70cd'),
@@ -814,6 +540,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'Slurp-worthy noodles in a savoury miso broth with seared shrimp, snap peas and jammy soft-boiled eggs.',
     ingredients: ['ramen noodles', 'shrimp', 'white miso', 'eggs', 'snap peas', 'ginger', 'garlic', 'sesame seeds'],
+    prepTime: 10,
     cookTime: 30,
     servings: 2,
     image: unsplash('1569718212165-3a8278d5f624'),
@@ -831,6 +558,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'Three layers of moist cocoa sponge, glossy ganache drip and swirls of whipped chocolate buttercream.',
     ingredients: ['flour', 'cocoa powder', 'dark chocolate', 'eggs', 'butter', 'sugar', 'buttermilk', 'heavy cream'],
+    prepTime: 30,
     cookTime: 80,
     servings: 12,
     image: unsplash('1578985545062-69928b1d9587'),
@@ -848,6 +576,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'A silky, barely-set vanilla cream topped with macerated strawberries. Elegant, simple and made ahead.',
     ingredients: ['heavy cream', 'milk', 'vanilla', 'gelatin', 'sugar', 'strawberries', 'mint'],
+    prepTime: 15,
     cookTime: 20,
     servings: 6,
     image: unsplash('1488477181946-6428a0291777'),
@@ -865,6 +594,7 @@ const RECIPES: readonly Recipe[] = [
     description:
       'Light vanilla sponge layered with raspberry jam and whipped cream, crowned with fresh raspberries.',
     ingredients: ['flour', 'eggs', 'sugar', 'vanilla', 'raspberries', 'raspberry jam', 'heavy cream'],
+    prepTime: 25,
     cookTime: 60,
     servings: 8,
     image: unsplash('1565958011703-44f9829ba187'),
@@ -878,10 +608,9 @@ const RECIPES: readonly Recipe[] = [
   },
 ];
 
-/** Default search/filter state: no query, no time limit, every category, featured order. */
+/** Default search/filter state: no query and no time limits. */
 const DEFAULT_FILTERS: FilterState = {
   searchQuery: '',
-  maxCookTime: cookTimeCeiling(RECIPES),
-  category: 'All',
-  sortBy: 'featured',
+  maxPrepTime: null,
+  maxCookTime: null,
 };

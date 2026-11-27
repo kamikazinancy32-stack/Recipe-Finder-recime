@@ -2,8 +2,6 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  /* Leaves room for the fixed bottom tab bar on small screens. */
-  padding-bottom: var(--tabbar-h);
 }
 
 main {
@@ -15,72 +13,33 @@ main:focus {
   outline: none;
 }
 
-/* ---------- Discover ---------- */
-.explore {
-  padding-top: clamp(2rem, 6vw, 4rem);
+/* ---------- Recipes page ---------- */
+.recipes {
+  padding-top: clamp(3rem, 8vw, 5rem);
 }
 
-.stats {
-  display: flex;
-  gap: 0.75rem;
-}
-
-.stat {
+.recipes-head {
   display: flex;
   flex-direction: column;
-  min-width: 6.5rem;
-  padding: 0.6rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
+  gap: 1rem;
+  max-width: 50rem;
+  margin: 0 auto clamp(2rem, 5vw, 3rem);
+  text-align: center;
 }
 
-.stat-value {
-  font-size: 1.6rem;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  color: var(--primary-ink);
+.recipes-head h1 {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
 }
 
-.stat-value small {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--ink-muted);
+.recipes-head p {
+  font-size: 1.125rem;
 }
 
-.stat-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--ink-muted);
+.count {
+  margin: 1.5rem 0 1.25rem;
+  font-size: 0.95rem;
 }
 
-.results {
-  margin-top: clamp(1rem, 3vw, 1.75rem);
-}
-
-/* ---------- Favorites ---------- */
-.summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.75rem;
-  color: var(--ink-muted);
-}
-
-.summary strong {
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--primary-ink);
-}
-
-@media (max-width: 260px) {
-  .stat {
-    min-width: 0;
-    padding: 0.35rem 0.6rem;
-  }
-
-  .stat-value {
-    font-size: 1.1rem;
-  }
+.count strong {
+  color: var(--green-900);
 }

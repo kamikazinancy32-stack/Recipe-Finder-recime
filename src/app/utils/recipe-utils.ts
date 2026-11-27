@@ -1,19 +1,10 @@
-import { CategoryFilter, CategoryOption, Recipe, RecipeCategory, SortOption } from '../models/recipe.model';
+import { Recipe, TimeLimit } from '../models/recipe.model';
 
-/** Step used by the cooking-time slider (minutes). */
-export const COOK_TIME_STEP = 5;
+/** Choices in the "Max Prep Time" dropdown (minutes). */
+export const PREP_TIME_OPTIONS: readonly number[] = [5, 10, 15, 20, 30];
 
-/** Lowest value the cooking-time slider allows (minutes). */
-export const COOK_TIME_MIN = 10;
-
-/** Recipes at or under this many minutes count as "quick". */
-export const QUICK_COOK_TIME = 30;
-
-/** Rounds the longest recipe time up to the slider step, so every recipe is reachable. */
-export function cookTimeCeiling(recipes: readonly Recipe[]): number {
-  const longest = Math.max(0, ...recipes.map((recipe) => recipe.cookTime));
-  return Math.ceil(longest / COOK_TIME_STEP) * COOK_TIME_STEP;
-}
+/** Choices in the "Max Cook Time" dropdown (minutes). */
+export const COOK_TIME_OPTIONS: readonly number[] = [15, 20, 30, 45, 60];
 
 /** Case-insensitive match against the recipe name or any ingredient. `query` must be lower-case. */
 export function matchesQuery(recipe: Recipe, query: string): boolean {
@@ -24,19 +15,9 @@ export function matchesQuery(recipe: Recipe, query: string): boolean {
   );
 }
 
-/** Returns a new, sorted array (never mutates the input). */
-export function sortRecipes(recipes: readonly Recipe[], sortBy: SortOption): readonly Recipe[] {
-  const copy = [...recipes];
-  switch (sortBy) {
-    case 'time-asc':
-      return copy.sort((a, b) => a.cookTime - b.cookTime || a.name.localeCompare(b.name));
-    case 'time-desc':
-      return copy.sort((a, b) => b.cookTime - a.cookTime || a.name.localeCompare(b.name));
-    case 'name':
-      return copy.sort((a, b) => a.name.localeCompare(b.name));
-    default:
-      return copy;
-  }
+/** True when `minutes` fits under the limit (`null` means no limit). */
+export function withinLimit(minutes: number, limit: TimeLimit): boolean {
+  return limit === null || minutes <= limit;
 }
 
 /** For recipes matched by an ingredient (not their name): the first ingredient that matched. */
@@ -54,17 +35,4 @@ export function findMatchedIngredients(recipes: readonly Recipe[], query: string
     }
   }
   return matches;
-}
-
-/** "All" first, then each category with its number of recipes. */
-export function buildCategoryOptions(recipes: readonly Recipe[]): readonly CategoryOption[] {
-  const counts = new Map<RecipeCategory, number>();
-  for (const recipe of recipes) {
-    counts.set(recipe.category, (counts.get(recipe.category) ?? 0) + 1);
-  }
-  const options: CategoryOption[] = [{ value: 'All' as CategoryFilter, count: recipes.length }];
-  for (const [value, count] of counts) {
-    options.push({ value, count });
-  }
-  return options;
 }

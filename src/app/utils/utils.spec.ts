@@ -1,13 +1,12 @@
 import { Recipe } from '../models/recipe.model';
-import { aisleFor } from './aisle';
-import { buildGroceryItems, groupGroceryItems } from './planner-utils';
-import { matchesQuery, sortRecipes } from './recipe-utils';
+import { findMatchedIngredients, matchesQuery, withinLimit } from './recipe-utils';
 
-const recipe = (id: number, name: string, cookTime: number, ingredients: string[]): Recipe => ({
+const recipe = (id: number, name: string, ingredients: string[]): Recipe => ({
   id,
   name,
-  cookTime,
   ingredients,
+  prepTime: 10,
+  cookTime: 30,
   description: '',
   image: '',
   category: 'Pasta',
@@ -16,8 +15,8 @@ const recipe = (id: number, name: string, cookTime: number, ingredients: string[
 });
 
 describe('pure helpers', () => {
-  const a = recipe(1, 'Banana Bread', 60, ['banana', 'flour']);
-  const b = recipe(2, 'Apple Pie', 45, ['apple', 'flour']);
+  const a = recipe(1, 'Banana Bread', ['banana', 'flour']);
+  const b = recipe(2, 'Apple Pie', ['apple', 'flour']);
 
   it('matches by name or ingredient', () => {
     expect(matchesQuery(a, 'bread')).toBe(true);
@@ -25,25 +24,15 @@ describe('pure helpers', () => {
     expect(matchesQuery(a, 'apple')).toBe(false);
   });
 
-  it('sorts into a new array', () => {
-    const input = [a, b];
-    expect(sortRecipes(input, 'time-asc').map((r) => r.id)).toEqual([2, 1]);
-    expect(sortRecipes(input, 'name').map((r) => r.id)).toEqual([2, 1]);
-    expect(input.map((r) => r.id)).toEqual([1, 2]);
+  it('treats a null limit as "no limit"', () => {
+    expect(withinLimit(90, null)).toBe(true);
+    expect(withinLimit(15, 15)).toBe(true);
+    expect(withinLimit(16, 15)).toBe(false);
   });
 
-  it('merges shared grocery ingredients and groups by recipe', () => {
-    const items = buildGroceryItems([a, b], ['Paper towels'], ['flour']);
-    expect(items.filter((item) => item.name === 'flour')).toHaveLength(1);
-    expect(items.find((item) => item.name === 'flour')?.checked).toBe(true);
-    const groups = groupGroceryItems(items, [a, b], 'recipe');
-    expect(groups.map((group) => group.label)).toEqual(['Banana Bread', 'Apple Pie', 'My items']);
-  });
-
-  it('sorts tricky ingredients into sensible aisles', () => {
-    expect(aisleFor('coconut milk')).toBe('Pantry');
-    expect(aisleFor('chicken stock')).toBe('Pantry');
-    expect(aisleFor('butternut squash')).toBe('Produce');
-    expect(aisleFor('heavy cream')).toBe('Dairy & Eggs');
+  it('reports the ingredient behind an ingredient-only match', () => {
+    const matches = findMatchedIngredients([a, b], 'apple');
+    expect(matches.get(2)).toBeUndefined(); // matched by name
+    expect(findMatchedIngredients([a, b], 'flour').get(1)).toBe('flour');
   });
 });

@@ -1,7 +1,13 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
-import { APP_NAME, APP_TAGLINE } from '../../app.constants';
-import { View } from '../../models/app.model';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
+interface SocialLink {
+  readonly label: string;
+  readonly href: string;
+  /** Filled SVG path on a 24×24 grid. */
+  readonly path: string;
+}
+
+/** Footer: "Made with ❤️ and 🥑" plus social links. */
 @Component({
   selector: 'app-site-footer',
   templateUrl: './site-footer.html',
@@ -9,16 +15,21 @@ import { View } from '../../models/app.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SiteFooter {
-  readonly navigate = output<View>();
-
-  protected readonly appName = APP_NAME;
-  protected readonly tagline = APP_TAGLINE;
-  protected readonly year = new Date().getFullYear();
-  protected readonly links: ReadonlyArray<{ view: View; label: string }> = [
-    { view: 'discover', label: 'Discover' },
-    { view: 'favorites', label: 'Favorites' },
-    { view: 'meal-plan', label: 'Meal Plan' },
-    { view: 'groceries', label: 'Groceries' },
-    { view: 'settings', label: 'Accessibility settings' },
+  protected readonly socials: readonly SocialLink[] = [
+    {
+      label: 'Instagram',
+      href: 'https://www.instagram.com/',
+      path: 'M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2Zm0 2c-3.1 0-3.5 0-4.7.1-1.1.1-1.7.2-2.1.4-.5.2-.9.4-1.2.8-.4.4-.6.7-.8 1.2-.2.4-.3 1-.4 2.1C2.7 9.9 2.7 10.3 2.7 12s0 2.1.1 3.3c.1 1.1.2 1.7.4 2.1.2.5.4.9.8 1.2.4.4.7.6 1.2.8.4.2 1 .3 2.1.4 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c1.1-.1 1.7-.2 2.1-.4.5-.2.9-.4 1.2-.8.4-.4.6-.7.8-1.2.2-.4.3-1 .4-2.1.1-1.2.1-1.6.1-3.3s0-2.1-.1-3.3c-.1-1.1-.2-1.7-.4-2.1-.2-.5-.4-.9-.8-1.2-.4-.4-.7-.6-1.2-.8-.4-.2-1-.3-2.1-.4-1.2-.1-1.6-.1-4.7-.1Zm0 3.1a4.7 4.7 0 1 1 0 9.4 4.7 4.7 0 0 1 0-9.4Zm0 7.7a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm4.9-8.9a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z',
+    },
+    {
+      label: 'Bluesky',
+      href: 'https://bsky.app/',
+      path: 'M6.3 3.8C8.6 5.5 11.1 9 12 10.9c.9-1.9 3.4-5.4 5.7-7.1 1.7-1.2 4.3-2.2 4.3.8 0 .6-.3 5-.5 5.7-.7 2.5-3.2 3.1-5.5 2.7 4 .7 5 2.9 2.8 5.2-4.2 4.3-6-1.1-6.5-2.5l-.3-.8-.3.8c-.5 1.4-2.3 6.8-6.5 2.5-2.2-2.3-1.2-4.5 2.8-5.2-2.3.4-4.8-.2-5.5-2.7-.2-.7-.5-5.1-.5-5.7 0-3 2.6-2 4.3-.8Z',
+    },
+    {
+      label: 'TikTok',
+      href: 'https://www.tiktok.com/',
+      path: 'M16.6 2h-3.4v13.7a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.4a6.3 6.3 0 1 0 5.4 6.3V8.8a8.1 8.1 0 0 0 4.7 1.5V6.9a4.7 4.7 0 0 1-4.7-4.7v-.2Z',
+    },
   ];
 }

@@ -1,82 +1,44 @@
-<div class="filters panel" role="group" aria-label="Recipe filters">
-  <div class="filter-row">
-    <div class="field field-search">
-      <label class="field-label" for="recipe-search">Search</label>
-      <div class="input-wrap">
-        <app-icon class="input-icon" name="search" />
-        <input
-          id="recipe-search"
-          class="input"
-          type="search"
-          autocomplete="off"
-          enterkeyhint="search"
-          placeholder="Name or ingredient…"
-          aria-describedby="recipe-search-hint"
-          [value]="searchQuery()"
-          (input)="onSearchInput($event)"
-        />
-        @if (searchQuery()) {
-          <button class="input-clear" type="button" (click)="searchChange.emit('')">
-            <span class="sr-only">Clear search</span>
-            <app-icon name="x" />
-          </button>
-        }
-      </div>
-      <p class="hint hide-on-watch" id="recipe-search-hint">Matches recipe names and ingredients</p>
-    </div>
-
-    <div class="field field-time">
-      <div class="label-row">
-        <label class="field-label" for="max-cook-time">Max time</label>
-        <output for="max-cook-time" class="time-value">{{ cookTimeLabel() }}</output>
-      </div>
-      <input
-        id="max-cook-time"
-        class="slider"
-        type="range"
-        [min]="minCookTime"
-        [max]="cookTimeLimit()"
-        [step]="cookTimeStep"
-        [value]="maxCookTime()"
-        [attr.aria-valuetext]="cookTimeLabel()"
-        [style.--fill]="sliderFill() + '%'"
-        (input)="onCookTimeInput($event)"
-      />
-      <div class="scale" aria-hidden="true">
-        <span>{{ minCookTime }} min</span>
-        <span>{{ cookTimeLimit() }} min</span>
-      </div>
-    </div>
-
-    <div class="field field-sort">
-      <label class="field-label" for="sort-by">Sort by</label>
-      <select id="sort-by" class="select" (change)="onSortChange($event)">
-        @for (option of sortOptions; track option.value) {
-          <option [value]="option.value" [selected]="sortBy() === option.value">{{ option.label }}</option>
+<div class="filters" role="group" aria-label="Recipe filters">
+  <div class="selects">
+    <div class="select-wrap">
+      <label class="sr-only" for="max-prep-time">Max prep time</label>
+      <select id="max-prep-time" class="control select" (change)="onPrepChange($event)">
+        <option value="" [selected]="maxPrepTime() === null">Max Prep Time</option>
+        @for (minutes of prepOptions; track minutes) {
+          <option [value]="minutes" [selected]="maxPrepTime() === minutes">Prep: up to {{ minutes }} mins</option>
         }
       </select>
+      <app-icon class="chevron" name="chevron-down" />
     </div>
 
-    <div class="field field-actions">
-      <button class="btn btn-outline" type="button" [disabled]="!hasActiveFilters()" (click)="clearFilters.emit()">
-        <app-icon name="refresh" />
-        Clear filters
-      </button>
+    <div class="select-wrap">
+      <label class="sr-only" for="max-cook-time">Max cook time</label>
+      <select id="max-cook-time" class="control select" (change)="onCookChange($event)">
+        <option value="" [selected]="maxCookTime() === null">Max Cook Time</option>
+        @for (minutes of cookOptions; track minutes) {
+          <option [value]="minutes" [selected]="maxCookTime() === minutes">Cook: up to {{ minutes }} mins</option>
+        }
+      </select>
+      <app-icon class="chevron" name="chevron-down" />
     </div>
+
+    @if (hasActiveFilters()) {
+      <button class="btn btn-link clear" type="button" (click)="clearFilters.emit()">Clear filters</button>
+    }
   </div>
 
-  <div class="chips" role="group" aria-label="Filter by category">
-    @for (option of categoryOptions(); track option.value) {
-      <button
-        type="button"
-        class="chip"
-        [class.is-selected]="selectedCategory() === option.value"
-        [attr.aria-pressed]="selectedCategory() === option.value"
-        (click)="categoryChange.emit(option.value)"
-      >
-        {{ option.value }}
-        <span class="chip-count"><span class="sr-only">(</span>{{ option.count }}<span class="sr-only"> recipes)</span></span>
-      </button>
-    }
+  <div class="search-wrap">
+    <label class="sr-only" for="recipe-search">Search recipes by name or ingredient</label>
+    <app-icon class="search-icon" name="search" />
+    <input
+      id="recipe-search"
+      class="control search"
+      type="search"
+      autocomplete="off"
+      enterkeyhint="search"
+      placeholder="Search by name or ingredient..."
+      [value]="searchQuery()"
+      (input)="onSearchInput($event)"
+    />
   </div>
 </div>

@@ -23,8 +23,3 @@ export function saveToStorage(key: string, value: unknown): void {
   }
 }
 
-export const isNumberArray = (value: unknown): value is number[] =>
-  Array.isArray(value) && value.every((item) => typeof item === 'number');
-
-export const isStringArray = (value: unknown): value is string[] =>
-  Array.isArray(value) && value.every((item) => typeof item === 'string');

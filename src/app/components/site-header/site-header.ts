@@ -1,21 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { APP_NAME } from '../../app.constants';
-import { Theme, View } from '../../models/app.model';
-import { Icon, IconName } from '../icon/icon';
-
-interface NavItem {
-  readonly view: View;
-  readonly label: string;
-  readonly shortLabel: string;
-  readonly icon: IconName;
-  /** Count shown as a badge (0 hides it). */
-  readonly badge: number;
-  readonly badgeLabel: string;
-}
+import { NavView, View } from '../../models/app.model';
+import { Icon } from '../icon/icon';
 
 /**
- * Top bar on wide screens; on phones and watches the same buttons move into a
- * fixed bottom tab bar. Presentational: it receives state and emits intents.
+ * Site header: logo, Home / About / Recipes links and a "Browse recipes" button.
+ * Below 1024px the links and button move into a hamburger menu.
+ * Presentational: it receives the active page and emits where to go. The only
+ * local state is whether the mobile menu is open.
  */
 @Component({
   selector: 'app-site-header',
@@ -23,54 +15,36 @@ interface NavItem {
   templateUrl: './site-header.html',
   styleUrl: './site-header.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'closeMenu()' },
 })
 export class SiteHeader {
   readonly activeView = input.required<View>();
-  readonly favoriteCount = input(0);
-  readonly plannedMealCount = input(0);
-  readonly groceryRemaining = input(0);
-  readonly theme = input<Theme>('light');
-
   readonly navigate = output<View>();
-  readonly themeToggle = output<void>();
 
   protected readonly appName = APP_NAME;
+  protected readonly menuOpen = signal(false);
 
-  /** The recipe page belongs to "Discover" in the navigation. */
-  protected readonly currentSection = computed<View>(() =>
-    this.activeView() === 'recipe' ? 'discover' : this.activeView(),
+  /** A single recipe page belongs to "Recipes" in the navigation. */
+  protected readonly currentSection = computed<NavView>(() =>
+    this.activeView() === 'recipe' ? 'recipes' : (this.activeView() as NavView),
   );
 
-  protected readonly themeLabel = computed(() =>
-    this.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
-  );
+  protected readonly navItems: ReadonlyArray<{ view: NavView; label: string }> = [
+    { view: 'home', label: 'Home' },
+    { view: 'about', label: 'About' },
+    { view: 'recipes', label: 'Recipes' },
+  ];
 
-  protected readonly navItems = computed<readonly NavItem[]>(() => [
-    { view: 'discover', label: 'Discover', shortLabel: 'Discover', icon: 'compass', badge: 0, badgeLabel: '' },
-    {
-      view: 'favorites',
-      label: 'Favorites',
-      shortLabel: 'Saved',
-      icon: 'heart',
-      badge: this.favoriteCount(),
-      badgeLabel: 'saved',
-    },
-    {
-      view: 'meal-plan',
-      label: 'Meal Plan',
-      shortLabel: 'Plan',
-      icon: 'calendar',
-      badge: this.plannedMealCount(),
-      badgeLabel: 'meals planned',
-    },
-    {
-      view: 'groceries',
-      label: 'Groceries',
-      shortLabel: 'List',
-      icon: 'cart',
-      badge: this.groceryRemaining(),
-      badgeLabel: 'items to buy',
-    },
-    { view: 'settings', label: 'Settings', shortLabel: 'Settings', icon: 'settings', badge: 0, badgeLabel: '' },
-  ]);
+  protected go(view: View): void {
+    this.menuOpen.set(false);
+    this.navigate.emit(view);
+  }
+
+  protected toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  protected closeMenu(): void {
+    this.menuOpen.set(false);
+  }
 }

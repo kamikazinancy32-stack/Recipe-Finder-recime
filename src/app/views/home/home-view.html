@@ -1,0 +1,64 @@
+<app-hero [totalCount]="totalCount()" (start)="browse.emit()" />
+
+<!-- What you'll get -->
+<section class="container section features" aria-labelledby="features-title">
+  <h2 id="features-title">What you'll get</h2>
+  <ul class="plain feature-list">
+    @for (feature of features; track feature.title) {
+      <li class="feature">
+        <span class="feature-icon"><app-icon [name]="feature.icon" /></span>
+        <h3>{{ feature.title }}</h3>
+        <p>{{ feature.text }}</p>
+      </li>
+    }
+  </ul>
+</section>
+
+<!-- Built for real life -->
+<section class="container section real-life" aria-labelledby="real-life-title">
+  <div class="real-life-copy">
+    <h2 id="real-life-title">Built for real life</h2>
+    <p>
+      Cooking shouldn't be complicated. These recipes come in under
+      <strong class="underline">30 minutes</strong> of active time, fit busy schedules, and taste good enough to
+      repeat.
+    </p>
+    <p>Whether you're new to the kitchen or just need fresh ideas, we've got you covered.</p>
+  </div>
+  <div class="real-life-media">
+    @if (!imageFailed()) {
+      <img
+        [src]="realLifeImage"
+        alt="Someone chopping fresh vegetables on a wooden board in a home kitchen"
+        width="1200"
+        height="900"
+        loading="lazy"
+        decoding="async"
+        (error)="imageFailed.set(true)"
+      />
+    }
+  </div>
+</section>
+
+<!-- Call to action -->
+<section class="container section" aria-labelledby="cta-title">
+  <div class="cta">
+    <!-- Decorations only: hidden from assistive tech, behind the text, cropped by the box. -->
+    <svg class="deco fork" viewBox="0 0 80 240" aria-hidden="true" focusable="false">
+      <path d="M14 0v70c0 14 10 24 20 26v144h12V96c10-2 20-12 20-26V0h-8v62h-8V0h-8v62h-8V0h-8v62h-4V0Z" />
+    </svg>
+    <svg class="deco knife" viewBox="0 0 80 260" aria-hidden="true" focusable="false">
+      <path d="M40 0C18 20 12 70 14 120h22v140h14V0Z" />
+    </svg>
+    <svg class="deco squiggle squiggle-orange" viewBox="0 0 60 140" aria-hidden="true" focusable="false">
+      <path d="M30 6c18 10 18 22 0 32s-18 22 0 32 18 22 0 32-18 22 0 32" />
+    </svg>
+    <svg class="deco squiggle squiggle-teal" viewBox="0 0 60 140" aria-hidden="true" focusable="false">
+      <path d="M30 6c18 10 18 22 0 32s-18 22 0 32 18 22 0 32-18 22 0 32" />
+    </svg>
+
+    <h2 id="cta-title">Ready to cook smarter?</h2>
+    <p>Hit the button, pick a recipe, and get dinner on the table, fast.</p>
+    <button class="btn btn-primary btn-lg" type="button" (click)="browse.emit()">Browse recipes</button>
+  </div>
+</section>

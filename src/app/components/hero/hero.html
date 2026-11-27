@@ -1,71 +1,36 @@
-<section class="hero container" aria-labelledby="hero-title">
-  <div class="hero-card">
-    <div class="hero-copy">
-      <p class="eyebrow"><app-icon name="sparkle" /> {{ totalCount() }} hand-picked recipes</p>
-      <h1 id="hero-title">Find something <span class="accent">delicious.</span></h1>
-      <p class="hero-lede hide-on-watch">
-        Search by dish or by what's already in your fridge, plan your week, and let your grocery
-        list build itself.
-      </p>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container copy">
+    <h1 id="hero-title"><span class="mark">Healthy</span> meals, zero fuss</h1>
+    <p class="lede">
+      Discover {{ totalCount() }} quick, whole-food recipes that you can cook tonight. No processed junk, no
+      guesswork.
+    </p>
+    <button class="btn btn-primary btn-lg" type="button" (click)="start.emit()">Start exploring</button>
+  </div>
 
-      <form class="hero-search" role="search" aria-label="Recipes" (submit)="onSubmit($event)">
-        <label class="sr-only" for="hero-search-input">Search recipes by name or ingredient</label>
-        <app-icon class="search-icon" name="search" />
-        <input
-          id="hero-search-input"
-          type="search"
-          autocomplete="off"
-          enterkeyhint="search"
-          placeholder="Try “garlic” or “pasta”"
-          [value]="searchQuery()"
-          (input)="onSearchInput($event)"
-        />
-        <button class="btn btn-primary" type="submit">
-          <span class="search-text">Search</span>
-          <app-icon class="search-btn-icon" name="search" />
-          <span class="sr-only search-sr">Search</span>
-        </button>
-      </form>
-
-      <div class="hero-tags">
-        <span class="hero-tags-label" id="hero-tags-label">Popular</span>
-        <ul class="plain" aria-labelledby="hero-tags-label">
-          @for (category of featuredCategories; track category) {
-            <li>
-              <button type="button" class="tag" (click)="categoryPick.emit(category)">{{ category }}</button>
-            </li>
-          }
-        </ul>
-      </div>
-    </div>
-
-    <div class="hero-visual" aria-hidden="true">
-      <div class="frame frame-main">
-        @if (!failedImages().has(heroImage)) {
-          <img [src]="heroImage" alt="" width="900" height="1000" fetchpriority="high" (error)="markImageFailed(heroImage)" />
+  <div class="media">
+    <svg class="curve" viewBox="0 0 1600 600" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path
+        d="M0 470C400 390 560 110 880 190S1360 260 1600 40L1700 -60"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="70"
+        stroke-linecap="round"
+      />
+    </svg>
+    <div class="container">
+      <div class="frame">
+        @if (!imageFailed()) {
+          <img
+            [src]="heroImage"
+            alt="A colourful bowl of fresh salad with avocado, greens and vegetables"
+            width="1600"
+            height="900"
+            fetchpriority="high"
+            (error)="imageFailed.set(true)"
+          />
         }
-      </div>
-      @if (accentImage()) {
-        <div class="frame frame-accent">
-          @if (!failedImages().has(accentImage())) {
-            <img [src]="accentImage()" alt="" width="220" height="220" (error)="markImageFailed(accentImage())" />
-          }
-        </div>
-      }
-      <div class="float float-top">
-        <span class="float-icon"><app-icon name="clock" /></span>
-        <p><strong>{{ quickRecipeCount() }} recipes</strong><span>in {{ quickCookTime }} min or less</span></p>
-      </div>
-      <div class="float float-bottom">
-        <span class="float-icon is-green"><app-icon name="calendar" /></span>
-        <p><strong>{{ plannedMealCount() }} meals</strong><span>planned this week</span></p>
       </div>
     </div>
   </div>
-
-  <button class="plan-cta hide-on-watch" type="button" (click)="planClick.emit()">
-    <app-icon name="calendar" />
-    <span><strong>Plan your week</strong> and get a grocery list automatically</span>
-    <app-icon class="cta-arrow" name="arrow-left" />
-  </button>
 </section>

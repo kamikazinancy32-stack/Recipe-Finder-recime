@@ -1,21 +1,16 @@
 <footer class="site-footer">
   <div class="container footer-inner">
-    <div class="footer-brand">
-      <p class="footer-name">{{ appName }}</p>
-      <p class="footer-tagline">{{ tagline }}</p>
-    </div>
+    <p class="made-with">Made with <span role="img" aria-label="love">❤️</span> and <span role="img" aria-label="avocado">🥑</span></p>
 
-    <nav aria-label="Footer">
-      <ul class="footer-links plain">
-        @for (link of links; track link.view) {
-          <li><button type="button" (click)="navigate.emit(link.view)">{{ link.label }}</button></li>
-        }
-      </ul>
-    </nav>
-  </div>
-
-  <div class="container footer-base">
-    <p>© {{ year }} {{ appName }}</p>
-    <p>Built with Angular Signals</p>
+    <ul class="plain socials">
+      @for (social of socials; track social.label) {
+        <li>
+          <a class="social" [href]="social.href" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="social.path" fill="currentColor" /></svg>
+            <span class="sr-only">{{ social.label }} (opens in a new tab)</span>
+          </a>
+        </li>
+      }
+    </ul>
   </div>
 </footer>

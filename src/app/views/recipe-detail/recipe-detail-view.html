@@ -1,121 +1,42 @@
 <div class="page container">
-  <button class="back btn btn-ghost" type="button" (click)="back.emit()"><app-icon name="arrow-left" /> All recipes</button>
+  <button class="btn btn-link back" type="button" (click)="back.emit()">
+    <app-icon name="arrow-left" /> Back to recipes
+  </button>
 
   @if (recipe(); as recipe) {
     <article class="detail" aria-labelledby="recipe-title">
-      <div class="hero-grid">
-        <div class="media">
-          @if (recipe.image && !imageFailed()) {
-            <img [src]="recipe.image" [alt]="recipe.name" width="800" height="600" (error)="imageFailed.set(true)" />
-          } @else {
-            <div class="placeholder"><app-icon name="plate" [strokeWidth]="1.3" /></div>
-          }
-        </div>
-
-        <div class="intro">
-          <p class="eyebrow">{{ recipe.category }}</p>
-          <h1 id="recipe-title">{{ recipe.name }}</h1>
-          <p class="description">{{ recipe.description }}</p>
-
-          <dl class="facts">
-            <div>
-              <dt><app-icon name="clock" /> Time</dt>
-              <dd>{{ cookTimeLabel() }}</dd>
-            </div>
-            <div>
-              <dt><app-icon name="users" /> Serves</dt>
-              <dd>{{ recipe.servings }}</dd>
-            </div>
-            <div>
-              <dt><app-icon name="list" /> Ingredients</dt>
-              <dd>{{ recipe.ingredients.length }}</dd>
-            </div>
-          </dl>
-
-          <div class="actions">
-            <button
-              class="btn"
-              type="button"
-              [class.btn-outline]="!isFavorite()"
-              [class.btn-fav]="isFavorite()"
-              [attr.aria-pressed]="isFavorite()"
-              (click)="favoriteToggled.emit(recipe.id)"
-            >
-              <app-icon name="heart" [filled]="isFavorite()" />
-              {{ isFavorite() ? 'Saved' : 'Save' }}
-            </button>
-            <button
-              class="btn"
-              type="button"
-              [class.btn-soft]="!onGroceryList()"
-              [class.is-on]="onGroceryList()"
-              [attr.aria-pressed]="onGroceryList()"
-              (click)="groceryToggled.emit(recipe.id)"
-            >
-              <app-icon [name]="onGroceryList() ? 'check' : 'cart'" />
-              {{ onGroceryList() ? 'On grocery list' : 'Add to grocery list' }}
-            </button>
-          </div>
-
-          <form class="plan-form" (submit)="addToPlan($event, recipe.id)">
-            <fieldset>
-              <legend><app-icon name="calendar" /> Add to meal plan</legend>
-              <div class="plan-fields">
-                <div>
-                  <label class="sr-only" for="plan-day">Day</label>
-                  <select id="plan-day" class="select" (change)="onDayChange($event)">
-                    @for (day of days; track day) {
-                      <option [value]="day" [selected]="day === planDay()">{{ dayNames[day] }}</option>
-                    }
-                  </select>
-                </div>
-                <div>
-                  <label class="sr-only" for="plan-slot">Meal</label>
-                  <select id="plan-slot" class="select" (change)="onSlotChange($event)">
-                    @for (slot of slots; track slot) {
-                      <option [value]="slot" [selected]="slot === planSlot()">{{ slot }}</option>
-                    }
-                  </select>
-                </div>
-                <button class="btn btn-primary" type="submit"><app-icon name="plus" /> Add</button>
-              </div>
-            </fieldset>
-            <p class="plan-message" role="status" aria-live="polite">
-              @if (planMessage()) {
-                <app-icon name="check" /> {{ planMessage() }}
-                <button class="link-btn" type="button" (click)="viewPlan.emit()">View plan</button>
-              }
-            </p>
-          </form>
-        </div>
+      <div class="media">
+        @if (recipe.image && !imageFailed()) {
+          <img [src]="recipe.image" [alt]="recipe.name" width="800" height="600" (error)="imageFailed.set(true)" />
+        } @else {
+          <div class="placeholder"><app-icon name="plate" [strokeWidth]="1.3" /></div>
+        }
       </div>
 
-      <div class="content-grid">
-        <section class="panel" aria-labelledby="ingredients-title">
-          <div class="panel-head">
-            <h2 id="ingredients-title">Ingredients</h2>
-            <span class="progress-note">{{ ingredientProgress() }}</span>
-          </div>
-          <ul class="plain ingredient-list">
+      <div class="content">
+        <h1 id="recipe-title">{{ recipe.name }}</h1>
+        <p class="description">{{ recipe.description }}</p>
+
+        <ul class="plain meta">
+          <li><app-icon name="users" /> Servings: {{ recipe.servings }}</li>
+          <li><app-icon name="clock" /> Prep: {{ recipe.prepTime }} mins</li>
+          <li><app-icon name="flame" /> Cook: {{ recipe.cookTime }} mins</li>
+        </ul>
+
+        <section aria-labelledby="ingredients-title">
+          <h2 id="ingredients-title">Ingredients</h2>
+          <ul class="ingredients">
             @for (ingredient of recipe.ingredients; track ingredient) {
-              <li>
-                <label class="check-row" [class.is-checked]="checkedIngredients().has(ingredient)">
-                  <input type="checkbox" [checked]="checkedIngredients().has(ingredient)" (change)="toggleIngredient(ingredient)" />
-                  <span>{{ ingredient }}</span>
-                </label>
-              </li>
+              <li>{{ ingredient }}</li>
             }
           </ul>
         </section>
 
-        <section class="panel" aria-labelledby="method-title">
-          <h2 id="method-title">Method</h2>
-          <ol class="plain steps">
+        <section aria-labelledby="method-title">
+          <h2 id="method-title">Instructions</h2>
+          <ol class="steps">
             @for (step of recipe.steps; track $index) {
-              <li>
-                <span class="step-number" aria-hidden="true">{{ $index + 1 }}</span>
-                <p><span class="sr-only">Step {{ $index + 1 }}: </span>{{ step }}</p>
-              </li>
+              <li>{{ step }}</li>
             }
           </ol>
         </section>

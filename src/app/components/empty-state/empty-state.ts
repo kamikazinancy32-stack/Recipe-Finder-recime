@@ -30,30 +30,29 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       flex-direction: column;
       align-items: center;
       padding: clamp(1.25rem, 6vw, 3.5rem) clamp(0.75rem, 4vw, 1.5rem);
-      border: 1.5px dashed var(--line-strong);
-      border-radius: var(--radius-lg);
-      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: var(--white);
       text-align: center;
       animation: rise-in 0.4s var(--ease) both;
     }
-    /* Illustration colours come from theme tokens, so it adapts to dark mode. */
     .bg {
-      fill: var(--primary-soft);
+      fill: var(--sage);
     }
     .plate,
     .lens {
-      fill: var(--surface);
-      stroke: var(--line-strong);
+      fill: var(--white);
+      stroke: var(--line);
     }
     .rim {
-      stroke: var(--line-strong);
+      stroke: var(--line);
     }
     .cutlery {
-      stroke: var(--primary-ink);
+      stroke: var(--green-900);
     }
     .lens,
     .lens-handle {
-      stroke: var(--sky);
+      stroke: var(--orange);
     }
     .art svg {
       width: clamp(4rem, 30vw, 7rem);
@@ -66,7 +65,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     p {
       max-width: 26rem;
       margin-top: 0.6rem;
-      color: var(--ink-muted);
+      color: var(--green-700);
     }
     .actions {
       display: flex;

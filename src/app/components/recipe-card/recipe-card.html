@@ -1,9 +1,9 @@
-<article class="card">
+<article class="card" [attr.aria-labelledby]="titleId()">
   <div class="media">
     @if (showImage()) {
       <img
         [src]="recipe().image"
-        alt=""
+        [alt]="recipe().name"
         width="800"
         height="600"
         loading="lazy"
@@ -16,44 +16,24 @@
         <span class="sr-only">Image unavailable</span>
       </div>
     }
-    <span class="category">{{ recipe().category }}</span>
   </div>
 
   <div class="body">
-    <h3 class="title">
-      <button class="card-link" type="button" (click)="opened.emit(recipe().id)">{{ recipe().name }}</button>
-    </h3>
+    <h3 class="title" [id]="titleId()" [attr.title]="recipe().name">{{ recipe().name }}</h3>
     <p class="description">{{ recipe().description }}</p>
 
     @if (matchedIngredient(); as ingredient) {
-      <p class="match">
-        <app-icon name="check" />
-        <span>Contains <strong>{{ ingredient }}</strong></span>
-      </p>
+      <p class="match"><app-icon name="search" /> Contains <strong>{{ ingredient }}</strong></p>
     }
 
-    <div class="meta">
-      <span class="meta-item">
-        <app-icon name="clock" />
-        <span class="sr-only">Cooking time:</span>
-        {{ cookTimeLabel() }}
-      </span>
-      <span class="meta-item hide-small">
-        <app-icon name="list" />
-        {{ recipe().ingredients.length }} ingredients
-      </span>
-    </div>
+    <ul class="plain meta">
+      <li><app-icon name="users" /> Servings: {{ recipe().servings }}</li>
+      <li><app-icon name="clock" /> Prep: {{ recipe().prepTime }} mins</li>
+      <li class="meta-cook"><app-icon name="flame" /> Cook: {{ recipe().cookTime }} mins</li>
+    </ul>
   </div>
 
-  <button
-    class="favorite"
-    type="button"
-    [class.is-active]="isFavorite()"
-    [attr.aria-pressed]="isFavorite()"
-    [attr.aria-label]="favoriteLabel()"
-    [attr.title]="favoriteLabel()"
-    (click)="toggleFavorite()"
-  >
-    <app-icon name="heart" [filled]="isFavorite()" />
+  <button class="btn btn-primary view" type="button" (click)="opened.emit(recipe().id)">
+    View Recipe<span class="sr-only">: {{ recipe().name }}</span>
   </button>
 </article>
